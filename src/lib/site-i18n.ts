@@ -1,0 +1,388 @@
+// Textes du site vitrine, dans les 4 langues de l'app. Chaque affirmation doit correspondre à ce que fait
+// réellement l'application (aucun prix, chiffre, témoignage ou partenaire inventé).
+import type { Lang } from './i18n';
+
+type Item = { t: string; d: string };
+const fr = {
+  meta: {
+    title: 'PiSan — Maîtriser enfin les notions de maths qui bloquent',
+    description: 'Diagnostic, ateliers visuels (méthode CPA), contrôles sur 20 et coach Pi : PiSan aide les élèves du collège et du lycée à maîtriser les maths. Gratuit pour commencer.',
+    pricingTitle: 'Tarifs PiSan — Gratuit aujourd’hui, Premium bientôt',
+    pricingDescription: 'PiSan est gratuit pour commencer. Les formules Premium et Écoles arrivent bientôt : laissez votre e-mail pour être prévenu.',
+  },
+  nav: { how: 'Comment ça marche', features: 'Fonctionnalités', pi: 'Coach Pi', pricing: 'Tarifs', faq: 'FAQ', contact: 'Contact', openApp: 'Ouvrir l’app', menu: 'Menu', language: 'Langue', skip: 'Aller au contenu' },
+  hero: {
+    kicker: 'Maths du collège et du lycée',
+    title: 'Les élèves maîtrisent enfin les notions de maths sur lesquelles ils bloquaient',
+    subtitle: 'PiSan repère d’abord ce qui coince, puis fait comprendre avec des objets à manipuler, des schémas en barres et des exercices à ton niveau. À ton rythme, sans pression.',
+    cta: 'Commencer gratuitement',
+    teacher: 'Je suis enseignant',
+    note: 'Sans e-mail pour les élèves : un simple pseudo suffit.',
+    visualAlt: 'Pi, la mascotte de PiSan',
+    bar: 'Sami a 3 billes de plus que Yasmine',
+  },
+  how: {
+    title: 'Comment ça marche',
+    steps: [
+      { t: 'Un diagnostic rapide', d: 'Quelques questions adaptatives pour repérer les notions déjà acquises et celles qui bloquent.' },
+      { t: 'Un parcours personnalisé', d: 'Des ateliers visuels en 4 étapes : dire, manipuler, schématiser, calculer. Pas à pas, à ton niveau.' },
+      { t: 'La maîtrise, visible', d: 'Contrôles sur 20, suivi par notion et flamme des jours d’entraînement : on voit ses progrès.' },
+    ] as Item[],
+  },
+  features: {
+    title: 'Pensé pour chacun',
+    students: 'Élèves', parents: 'Parents', teachers: 'Enseignants',
+    studentItems: [
+      { t: 'Diagnostic adaptatif', d: 'Pour savoir par où commencer.' },
+      { t: 'Ateliers collège et lycée', d: 'Selon ton pays, ta classe et ta filière.' },
+      { t: 'Méthode CPA', d: 'Concret, imagé, abstrait : des jetons à toucher, puis des schémas en barres.' },
+      { t: 'Contrôles sur 20', d: 'Corrigés par le serveur, pour s’entraîner comme en classe.' },
+      { t: 'Défi du jour et flamme', d: 'Une question par jour et une série à faire grandir, avec des gels si tu rates un jour.' },
+      { t: 'Lecture audio', d: 'Les énoncés peuvent être lus à voix haute.' },
+    ] as Item[],
+    parentItems: [
+      { t: 'Suivi des progrès', d: 'Un tableau « Pour les adultes » montre la maîtrise par notion.' },
+      { t: 'Aucune publicité', d: 'Ni publicité, ni traceur publicitaire, ni revente de données.' },
+      { t: 'Peu de données', d: 'Aucun e-mail, nom réel ni mot de passe demandé aux élèves.' },
+      { t: 'Un code de reprise', d: 'Pour retrouver son espace sur un autre appareil.' },
+    ] as Item[],
+    teacherItems: [
+      { t: 'Classes privées avec code', d: 'Les élèves rejoignent votre classe avec un code à 6 caractères.' },
+      { t: 'Devoirs et parcours assignés', d: 'À toute la classe ou à quelques élèves, avec une date limite.' },
+      { t: 'Tests de positionnement', d: 'Début et fin d’année, questions équivalentes, corrigés par le serveur.' },
+      { t: 'Alertes', d: 'Élèves inactifs depuis 3 jours et notions qui bloquent la classe.' },
+      { t: 'Export CSV', d: 'La grille élèves × notions dans votre tableur.' },
+      { t: 'Signalement d’erreurs', d: 'Une question vous semble fausse ? Signalez-la en un clic.' },
+    ] as Item[],
+  },
+  pi: {
+    title: 'Pi, ton coach IA',
+    body: 'Bloqué sur une question ? Demande à Pi. Il pose des questions, donne un indice court et t’aide à trouver toi-même — il ne donne pas simplement la réponse.',
+    points: ['Répond dans ta langue', 'Phrases courtes en mode DYS', 'Absent des contrôles notés et du diagnostic', 'Conversations non conservées'],
+    note: 'Pi est disponible pour les élèves d’un établissement partenaire ou d’une classe PiSan, dans la limite de 20 messages par jour.',
+  },
+  inclusion: {
+    title: 'Accessible à tous',
+    items: [
+      { t: 'Mode DYS', d: 'Police, espacement, couleurs et lecture à voix haute réglables. L’enseignant peut l’activer pour un élève.' },
+      { t: '4 langues', d: 'Français, anglais, arabe et espagnol, avec l’arabe de droite à gauche.' },
+      { t: 'Comme une application', d: 'Installable sur l’écran d’accueil du téléphone, sans passer par un store.' },
+    ] as Item[],
+  },
+  pricing: {
+    title: 'Tarifs',
+    subtitle: 'PiSan est gratuit pour commencer. Le paiement n’est pas encore disponible.',
+    soon: 'Bientôt',
+    notify: 'Être prévenu',
+    current: 'Disponible aujourd’hui',
+    free: { name: 'Gratuit', desc: 'Tout ce qui est accessible aujourd’hui.', items: ['Diagnostic et ateliers visuels', '3 exercices par jour', 'Défi du jour et flamme', 'Contrôles sur 20', 'Mode DYS et 4 langues'], cta: 'Commencer gratuitement' },
+    premium: { name: 'Premium', desc: 'Pour s’entraîner sans limite à la maison.', items: ['Exercices illimités', 'Tout le contenu gratuit'] },
+    schools: { name: 'Écoles & établissements', desc: 'Pour équiper une classe ou un établissement.', items: ['Classes privées et tableau de bord', 'Tests de positionnement', 'Accès illimité pour les élèves', 'Coach Pi'] },
+    note: 'Un code d’établissement partenaire donne déjà un accès illimité gratuit.',
+    more: 'Voir la page Tarifs',
+    subject: 'PiSan — être prévenu',
+  },
+  faq: {
+    title: 'Questions fréquentes',
+    items: [
+      { t: 'Quels niveaux sont couverts ?', d: 'Le collège et le lycée : de la 6e à la Terminale en France, du collège au baccalauréat au Maroc, de la Grade 6 à la Grade 12 aux États-Unis.' },
+      { t: 'PiSan suit-il les programmes de France, du Maroc et des États-Unis ?', d: 'Oui. Les chapitres de chaque classe suivent le programme du pays choisi (et la filière au lycée). La source de chaque programme est indiquée dans l’app.' },
+      { t: 'Est-ce gratuit ?', d: 'Oui pour commencer : 3 exercices par jour, le diagnostic, le défi du jour et les contrôles. Avec le code d’un établissement partenaire, l’accès est illimité et gratuit. Les formules payantes ne sont pas encore ouvertes.' },
+      { t: 'Que deviennent les données personnelles ?', d: 'Les élèves n’ont ni e-mail ni mot de passe : un pseudo suffit. Aucune publicité, aucune revente. Tout est expliqué dans la page Confidentialité.' },
+      { t: 'PiSan convient-il aux élèves DYS ?', d: 'Un mode DYS règle la police, l’espacement, les couleurs et la lecture à voix haute. Pi fait alors des phrases très courtes.' },
+      { t: 'Peut-on l’utiliser en classe ?', d: 'Oui : l’enseignant crée une classe, donne un code, assigne des parcours et suit la classe. Les comptes enseignants sont ouverts par l’équipe PiSan : écrivez-nous.' },
+      { t: 'Sur quels appareils ?', d: 'Dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur, et installable sur l’écran d’accueil. La lecture à voix haute dépend des voix du navigateur.' },
+    ] as Item[],
+  },
+  contact: { title: 'Une question ?', body: 'Écrivez-nous, nous répondons volontiers aux familles, aux élèves et aux établissements.', subject: 'Contact PiSan' },
+  footer: { privacy: 'Confidentialité et mentions légales', families: 'Note aux familles', coach: 'Coach Pi et ses limites', languages: 'Langues', contact: 'Contact', tagline: 'Les maths, pas à pas, à ton rythme.' },
+};
+type SiteDict = typeof fr;
+
+const en: SiteDict = {
+  meta: {
+    title: 'PiSan — Finally master the math topics students get stuck on',
+    description: 'Diagnostic, visual workshops (CPA method), tests out of 20 and the Pi coach: PiSan helps middle and high school students master math. Free to start.',
+    pricingTitle: 'PiSan pricing — Free today, Premium coming soon',
+    pricingDescription: 'PiSan is free to start. Premium and School plans are coming soon: leave your e-mail to be notified.',
+  },
+  nav: { how: 'How it works', features: 'Features', pi: 'Pi coach', pricing: 'Pricing', faq: 'FAQ', contact: 'Contact', openApp: 'Open the app', menu: 'Menu', language: 'Language', skip: 'Skip to content' },
+  hero: {
+    kicker: 'Middle and high school math',
+    title: 'Students finally master the math topics they were stuck on',
+    subtitle: 'PiSan first finds what’s blocking, then builds understanding with objects to move, bar models and exercises at your level. At your pace, no pressure.',
+    cta: 'Start for free',
+    teacher: 'I’m a teacher',
+    note: 'No e-mail for students: a nickname is enough.',
+    visualAlt: 'Pi, the PiSan mascot',
+    bar: 'Sami has 3 more marbles than Yasmine',
+  },
+  how: {
+    title: 'How it works',
+    steps: [
+      { t: 'A quick diagnostic', d: 'A few adaptive questions to spot what’s already mastered and what’s blocking.' },
+      { t: 'A personal pathway', d: 'Visual workshops in 4 steps: say it, handle it, draw it, calculate. Step by step, at your level.' },
+      { t: 'Mastery you can see', d: 'Tests out of 20, progress by topic and a daily practice streak: progress becomes visible.' },
+    ],
+  },
+  features: {
+    title: 'Built for everyone',
+    students: 'Students', parents: 'Parents', teachers: 'Teachers',
+    studentItems: [
+      { t: 'Adaptive diagnostic', d: 'To know where to start.' },
+      { t: 'Middle & high school workshops', d: 'Matched to your country, grade and track.' },
+      { t: 'CPA method', d: 'Concrete, pictorial, abstract: tokens to tap, then bar models.' },
+      { t: 'Tests out of 20', d: 'Graded by the server, to practise like in class.' },
+      { t: 'Daily challenge and streak', d: 'One question a day and a streak to grow, with freezes if you miss a day.' },
+      { t: 'Read aloud', d: 'Questions can be read out loud.' },
+    ],
+    parentItems: [
+      { t: 'Progress tracking', d: 'A “For adults” dashboard shows mastery by topic.' },
+      { t: 'No ads', d: 'No advertising, no ad trackers, no data resale.' },
+      { t: 'Minimal data', d: 'No e-mail, real name or password asked from students.' },
+      { t: 'A recovery code', d: 'To get back to your space on another device.' },
+    ],
+    teacherItems: [
+      { t: 'Private classes with a code', d: 'Students join your class with a 6-character code.' },
+      { t: 'Assignments and pathways', d: 'For the whole class or a few students, with a due date.' },
+      { t: 'Placement tests', d: 'Start and end of year, equivalent questions, graded by the server.' },
+      { t: 'Alerts', d: 'Students inactive for 3 days and topics blocking the class.' },
+      { t: 'CSV export', d: 'The students × topics grid in your spreadsheet.' },
+      { t: 'Error reports', d: 'A question looks wrong? Report it in one click.' },
+    ],
+  },
+  pi: {
+    title: 'Pi, your AI coach',
+    body: 'Stuck on a question? Ask Pi. Pi asks questions, gives a short hint and helps you find it yourself — it doesn’t just hand over the answer.',
+    points: ['Answers in your language', 'Short sentences in DYS mode', 'Not available in graded tests or the diagnostic', 'Conversations are not kept'],
+    note: 'Pi is available to students of a partner school or of a PiSan class, up to 20 messages a day.',
+  },
+  inclusion: {
+    title: 'Accessible to all',
+    items: [
+      { t: 'DYS mode', d: 'Adjustable font, spacing, colours and read-aloud. Teachers can turn it on for a student.' },
+      { t: '4 languages', d: 'French, English, Arabic and Spanish, with right-to-left Arabic.' },
+      { t: 'Like an app', d: 'Install it on your phone’s home screen, no app store needed.' },
+    ],
+  },
+  pricing: {
+    title: 'Pricing',
+    subtitle: 'PiSan is free to start. Payment isn’t available yet.',
+    soon: 'Coming soon',
+    notify: 'Notify me',
+    current: 'Available today',
+    free: { name: 'Free', desc: 'Everything available today.', items: ['Diagnostic and visual workshops', '3 exercises a day', 'Daily challenge and streak', 'Tests out of 20', 'DYS mode and 4 languages'], cta: 'Start for free' },
+    premium: { name: 'Premium', desc: 'Unlimited practice at home.', items: ['Unlimited exercises', 'Everything in Free'] },
+    schools: { name: 'Schools', desc: 'To equip a class or a whole school.', items: ['Private classes and dashboard', 'Placement tests', 'Unlimited access for students', 'Pi coach'] },
+    note: 'A partner school code already gives free unlimited access.',
+    more: 'See the Pricing page',
+    subject: 'PiSan — notify me',
+  },
+  faq: {
+    title: 'Frequently asked questions',
+    items: [
+      { t: 'Which levels are covered?', d: 'Middle and high school: 6e to Terminale in France, collège to baccalauréat in Morocco, Grade 6 to Grade 12 in the United States.' },
+      { t: 'Does PiSan follow the French, Moroccan and US curricula?', d: 'Yes. Each grade’s chapters follow the chosen country’s curriculum (and track in high school). The source of each curriculum is shown in the app.' },
+      { t: 'Is it free?', d: 'Yes to start: 3 exercises a day, the diagnostic, the daily challenge and tests. With a partner school code, access is unlimited and free. Paid plans aren’t open yet.' },
+      { t: 'What happens to personal data?', d: 'Students have no e-mail or password: a nickname is enough. No ads, no resale. Everything is explained on the Privacy page.' },
+      { t: 'Is PiSan suitable for students with dyslexia or other DYS needs?', d: 'A DYS mode adjusts font, spacing, colours and read-aloud. Pi then uses very short sentences.' },
+      { t: 'Can it be used in class?', d: 'Yes: the teacher creates a class, shares a code, assigns pathways and follows the class. Teacher accounts are opened by the PiSan team: write to us.' },
+      { t: 'Which devices?', d: 'In the browser of a phone, tablet or computer, and it can be installed on the home screen. Read-aloud depends on the browser’s voices.' },
+    ],
+  },
+  contact: { title: 'Any questions?', body: 'Write to us — we gladly answer families, students and schools.', subject: 'PiSan contact' },
+  footer: { privacy: 'Privacy and legal notice (FR)', families: 'Note for families (FR)', coach: 'Pi coach and its limits (FR)', languages: 'Languages', contact: 'Contact', tagline: 'Math, step by step, at your pace.' },
+};
+
+const ar: SiteDict = {
+  meta: {
+    title: 'PiSan — أخيرًا يتقن التلاميذ مفاهيم الرياضيات التي كانت تُعيقهم',
+    description: 'تشخيص، ورشات بصرية (طريقة المحسوس–المصوَّر–المجرَّد)، فروض على 20 والمدرّب Pi: يساعد PiSan تلاميذ الإعدادي والثانوي على إتقان الرياضيات. مجاني للبدء.',
+    pricingTitle: 'أسعار PiSan — مجاني اليوم، والاشتراك المميز قريبًا',
+    pricingDescription: 'PiSan مجاني للبدء. صيغتا «مميز» و«المؤسسات» قريبًا: اترك بريدك الإلكتروني ليصلك الخبر.',
+  },
+  nav: { how: 'كيف يعمل', features: 'المزايا', pi: 'المدرّب Pi', pricing: 'الأسعار', faq: 'أسئلة شائعة', contact: 'اتصل بنا', openApp: 'افتح التطبيق', menu: 'القائمة', language: 'اللغة', skip: 'انتقل إلى المحتوى' },
+  hero: {
+    kicker: 'رياضيات الإعدادي والثانوي',
+    title: 'أخيرًا يتقن التلاميذ مفاهيم الرياضيات التي كانت تُعيقهم',
+    subtitle: 'يكتشف PiSan أولًا ما يُعيقك، ثم يساعدك على الفهم بأشياء تحرّكها، ونماذج بالأشرطة، وتمارين على مستواك. على وتيرتك، بلا ضغط.',
+    cta: 'ابدأ مجانًا',
+    teacher: 'أنا أستاذ',
+    note: 'لا بريد إلكتروني للتلاميذ: يكفي اسم مستعار.',
+    visualAlt: 'Pi، تميمة PiSan',
+    bar: 'لدى سامي 3 كريات أكثر من ياسمين',
+  },
+  how: {
+    title: 'كيف يعمل',
+    steps: [
+      { t: 'تشخيص سريع', d: 'بضعة أسئلة تتكيّف معك لمعرفة ما أتقنته وما يُعيقك.' },
+      { t: 'مسار شخصي', d: 'ورشات بصرية في 4 مراحل: قُل، حرّك، ارسم، احسب. خطوة بخطوة وعلى مستواك.' },
+      { t: 'إتقان واضح', d: 'فروض على 20، وتتبّع حسب المفهوم، وشعلة أيام التدريب: تقدّمك يصبح مرئيًا.' },
+    ],
+  },
+  features: {
+    title: 'مصمَّم للجميع',
+    students: 'التلاميذ', parents: 'الآباء', teachers: 'الأساتذة',
+    studentItems: [
+      { t: 'تشخيص متكيّف', d: 'لتعرف من أين تبدأ.' },
+      { t: 'ورشات الإعدادي والثانوي', d: 'حسب بلدك وقسمك وشعبتك.' },
+      { t: 'طريقة المحسوس–المصوَّر–المجرَّد', d: 'رموز تلمسها، ثم نماذج بالأشرطة.' },
+      { t: 'فروض على 20', d: 'يصحّحها الخادم، لتتدرّب كما في القسم.' },
+      { t: 'تحدّي اليوم والشعلة', d: 'سؤال كل يوم وسلسلة تكبر، مع تجميد إن فاتك يوم.' },
+      { t: 'قراءة صوتية', d: 'يمكن قراءة نص التمرين بصوت عالٍ.' },
+    ],
+    parentItems: [
+      { t: 'تتبّع التقدّم', d: 'لوحة «للكبار» تُظهر الإتقان حسب كل مفهوم.' },
+      { t: 'بلا إعلانات', d: 'لا إعلانات، ولا متتبّعات إعلانية، ولا بيع للبيانات.' },
+      { t: 'بيانات قليلة', d: 'لا نطلب من التلاميذ بريدًا ولا اسمًا حقيقيًا ولا كلمة مرور.' },
+      { t: 'رمز استرجاع', d: 'لاستعادة مساحتك على جهاز آخر.' },
+    ],
+    teacherItems: [
+      { t: 'أقسام خاصة برمز', d: 'ينضمّ التلاميذ إلى قسمك برمز من 6 خانات.' },
+      { t: 'واجبات ومسارات', d: 'للقسم كله أو لبعض التلاميذ، مع تاريخ تسليم.' },
+      { t: 'روائز تموضع', d: 'في بداية السنة ونهايتها، بأسئلة متكافئة يصحّحها الخادم.' },
+      { t: 'تنبيهات', d: 'تلاميذ غير نشطين منذ 3 أيام ومفاهيم تُعيق القسم.' },
+      { t: 'تصدير CSV', d: 'جدول التلاميذ × المفاهيم في برنامج الجداول.' },
+      { t: 'الإبلاغ عن خطأ', d: 'سؤال يبدو خاطئًا؟ أبلِغ عنه بنقرة.' },
+    ],
+  },
+  pi: {
+    title: 'Pi، مدرّبك الذكي',
+    body: 'عالق في سؤال؟ اسأل Pi. يطرح عليك أسئلة، ويعطيك تلميحًا قصيرًا، ويساعدك على أن تجد الحل بنفسك — لا يعطيك الجواب جاهزًا.',
+    points: ['يجيب بلغتك', 'جمل قصيرة في وضع DYS', 'غير متاح في الفروض المنقّطة ولا في التشخيص', 'المحادثات لا تُحفظ'],
+    note: 'Pi متاح لتلاميذ مؤسسة شريكة أو قسم على PiSan، في حدود 20 رسالة يوميًا.',
+  },
+  inclusion: {
+    title: 'في متناول الجميع',
+    items: [
+      { t: 'وضع DYS', d: 'خط وتباعد وألوان وقراءة صوتية قابلة للضبط. يمكن للأستاذ تفعيله لتلميذ.' },
+      { t: '4 لغات', d: 'الفرنسية والإنجليزية والعربية والإسبانية، والعربية من اليمين إلى اليسار.' },
+      { t: 'مثل تطبيق', d: 'يمكن تثبيته على الشاشة الرئيسية للهاتف، دون متجر تطبيقات.' },
+    ],
+  },
+  pricing: {
+    title: 'الأسعار',
+    subtitle: 'PiSan مجاني للبدء. الدفع غير متاح بعد.',
+    soon: 'قريبًا',
+    notify: 'أعلِمني',
+    current: 'متاح اليوم',
+    free: { name: 'مجاني', desc: 'كل ما هو متاح اليوم.', items: ['التشخيص والورشات البصرية', '3 تمارين يوميًا', 'تحدّي اليوم والشعلة', 'فروض على 20', 'وضع DYS و4 لغات'], cta: 'ابدأ مجانًا' },
+    premium: { name: 'مميز', desc: 'للتدرّب بلا حدود في المنزل.', items: ['تمارين غير محدودة', 'كل محتوى الصيغة المجانية'] },
+    schools: { name: 'المدارس والمؤسسات', desc: 'لتجهيز قسم أو مؤسسة.', items: ['أقسام خاصة ولوحة متابعة', 'روائز تموضع', 'وصول غير محدود للتلاميذ', 'المدرّب Pi'] },
+    note: 'رمز المؤسسة الشريكة يمنح منذ الآن وصولًا مجانيًا غير محدود.',
+    more: 'صفحة الأسعار',
+    subject: 'PiSan — أعلِمني',
+  },
+  faq: {
+    title: 'أسئلة شائعة',
+    items: [
+      { t: 'ما المستويات المشمولة؟', d: 'الإعدادي والثانوي: من السنة الأولى إعدادي إلى الباكالوريا في المغرب، ومن 6e إلى Terminale في فرنسا، ومن Grade 6 إلى Grade 12 في الولايات المتحدة.' },
+      { t: 'هل يتبع PiSan برامج فرنسا والمغرب والولايات المتحدة؟', d: 'نعم. فصول كل مستوى تتبع برنامج البلد المختار (والشعبة في الثانوي). مصدر كل برنامج مذكور داخل التطبيق.' },
+      { t: 'هل هو مجاني؟', d: 'نعم للبدء: 3 تمارين يوميًا، والتشخيص، وتحدّي اليوم، والفروض. برمز مؤسسة شريكة يصبح الوصول مجانيًا وغير محدود. الصيغ المدفوعة لم تُفتح بعد.' },
+      { t: 'ماذا عن المعطيات الشخصية؟', d: 'لا بريد ولا كلمة مرور للتلاميذ: يكفي اسم مستعار. لا إعلانات ولا بيع. كل شيء مشروح في صفحة السرية.' },
+      { t: 'هل يناسب PiSan التلاميذ ذوي اضطرابات DYS؟', d: 'وضع DYS يضبط الخط والتباعد والألوان والقراءة الصوتية. ويستعمل Pi حينها جملًا قصيرة جدًا.' },
+      { t: 'هل يمكن استعماله في القسم؟', d: 'نعم: ينشئ الأستاذ قسمًا، ويشارك رمزًا، ويسند مسارات، ويتابع القسم. حسابات الأساتذة يفتحها فريق PiSan: راسلونا.' },
+      { t: 'على أي أجهزة؟', d: 'في متصفح الهاتف أو اللوحة أو الحاسوب، ويمكن تثبيته على الشاشة الرئيسية. القراءة الصوتية تعتمد على أصوات المتصفح.' },
+    ],
+  },
+  contact: { title: 'لديك سؤال؟', body: 'راسلنا، يسعدنا الرد على الأسر والتلاميذ والمؤسسات.', subject: 'تواصل PiSan' },
+  footer: { privacy: 'السرية والإشعار القانوني (بالفرنسية)', families: 'رسالة إلى الأسر (بالفرنسية)', coach: 'المدرّب Pi وحدوده (بالفرنسية)', languages: 'اللغات', contact: 'اتصل بنا', tagline: 'الرياضيات خطوة بخطوة، على وتيرتك.' },
+};
+
+const es: SiteDict = {
+  meta: {
+    title: 'PiSan — Por fin dominar los temas de mates que se atascan',
+    description: 'Diagnóstico, talleres visuales (método CPA), exámenes sobre 20 y el coach Pi: PiSan ayuda a los alumnos de secundaria y bachillerato a dominar las matemáticas. Gratis para empezar.',
+    pricingTitle: 'Precios de PiSan — Gratis hoy, Premium muy pronto',
+    pricingDescription: 'PiSan es gratis para empezar. Los planes Premium y Centros educativos llegan pronto: deja tu e-mail para enterarte.',
+  },
+  nav: { how: 'Cómo funciona', features: 'Funciones', pi: 'Coach Pi', pricing: 'Precios', faq: 'Preguntas', contact: 'Contacto', openApp: 'Abrir la app', menu: 'Menú', language: 'Idioma', skip: 'Ir al contenido' },
+  hero: {
+    kicker: 'Matemáticas de secundaria y bachillerato',
+    title: 'Los alumnos por fin dominan los temas de matemáticas en los que se atascaban',
+    subtitle: 'PiSan primero detecta lo que falla y luego hace comprender con objetos que mover, modelos de barras y ejercicios a tu nivel. A tu ritmo, sin presión.',
+    cta: 'Empezar gratis',
+    teacher: 'Soy docente',
+    note: 'Sin e-mail para los alumnos: basta con un apodo.',
+    visualAlt: 'Pi, la mascota de PiSan',
+    bar: 'Sami tiene 3 canicas más que Yasmine',
+  },
+  how: {
+    title: 'Cómo funciona',
+    steps: [
+      { t: 'Un diagnóstico rápido', d: 'Unas preguntas adaptativas para ver lo que ya dominas y lo que te bloquea.' },
+      { t: 'Un recorrido personal', d: 'Talleres visuales en 4 pasos: decir, manipular, dibujar, calcular. Paso a paso, a tu nivel.' },
+      { t: 'Dominio visible', d: 'Exámenes sobre 20, progreso por tema y racha de días de práctica: el progreso se ve.' },
+    ],
+  },
+  features: {
+    title: 'Pensado para cada uno',
+    students: 'Alumnos', parents: 'Familias', teachers: 'Docentes',
+    studentItems: [
+      { t: 'Diagnóstico adaptativo', d: 'Para saber por dónde empezar.' },
+      { t: 'Talleres de secundaria y bachillerato', d: 'Según tu país, tu curso y tu modalidad.' },
+      { t: 'Método CPA', d: 'Concreto, pictórico, abstracto: fichas que tocar y luego modelos de barras.' },
+      { t: 'Exámenes sobre 20', d: 'Corregidos por el servidor, para practicar como en clase.' },
+      { t: 'Reto del día y racha', d: 'Una pregunta al día y una racha que crece, con congelaciones si fallas un día.' },
+      { t: 'Lectura en voz alta', d: 'Los enunciados se pueden leer en voz alta.' },
+    ],
+    parentItems: [
+      { t: 'Seguimiento del progreso', d: 'Un panel «Para adultos» muestra el dominio por tema.' },
+      { t: 'Sin publicidad', d: 'Sin anuncios, sin rastreadores publicitarios, sin venta de datos.' },
+      { t: 'Pocos datos', d: 'No se pide a los alumnos e-mail, nombre real ni contraseña.' },
+      { t: 'Un código de recuperación', d: 'Para recuperar tu espacio en otro dispositivo.' },
+    ],
+    teacherItems: [
+      { t: 'Clases privadas con código', d: 'Los alumnos se unen con un código de 6 caracteres.' },
+      { t: 'Tareas y recorridos asignados', d: 'A toda la clase o a algunos alumnos, con fecha límite.' },
+      { t: 'Pruebas de nivel', d: 'Inicio y fin de curso, preguntas equivalentes, corregidas por el servidor.' },
+      { t: 'Alertas', d: 'Alumnos inactivos desde hace 3 días y temas que bloquean a la clase.' },
+      { t: 'Exportación CSV', d: 'La tabla alumnos × temas en tu hoja de cálculo.' },
+      { t: 'Avisos de errores', d: '¿Una pregunta parece incorrecta? Avísalo con un clic.' },
+    ],
+  },
+  pi: {
+    title: 'Pi, tu coach con IA',
+    body: '¿Atascado en una pregunta? Pregúntale a Pi. Te hace preguntas, te da una pista corta y te ayuda a encontrarlo tú — no te da la respuesta sin más.',
+    points: ['Responde en tu idioma', 'Frases cortas en modo DYS', 'No disponible en exámenes calificados ni en el diagnóstico', 'Las conversaciones no se guardan'],
+    note: 'Pi está disponible para alumnos de un centro asociado o de una clase PiSan, hasta 20 mensajes al día.',
+  },
+  inclusion: {
+    title: 'Accesible para todos',
+    items: [
+      { t: 'Modo DYS', d: 'Fuente, espaciado, colores y lectura en voz alta ajustables. El docente puede activarlo para un alumno.' },
+      { t: '4 idiomas', d: 'Francés, inglés, árabe y español, con el árabe de derecha a izquierda.' },
+      { t: 'Como una app', d: 'Se instala en la pantalla de inicio del móvil, sin tienda de apps.' },
+    ],
+  },
+  pricing: {
+    title: 'Precios',
+    subtitle: 'PiSan es gratis para empezar. El pago todavía no está disponible.',
+    soon: 'Muy pronto',
+    notify: 'Avisarme',
+    current: 'Disponible hoy',
+    free: { name: 'Gratis', desc: 'Todo lo disponible hoy.', items: ['Diagnóstico y talleres visuales', '3 ejercicios al día', 'Reto del día y racha', 'Exámenes sobre 20', 'Modo DYS y 4 idiomas'], cta: 'Empezar gratis' },
+    premium: { name: 'Premium', desc: 'Para practicar sin límites en casa.', items: ['Ejercicios ilimitados', 'Todo lo del plan Gratis'] },
+    schools: { name: 'Centros educativos', desc: 'Para equipar una clase o un centro.', items: ['Clases privadas y panel', 'Pruebas de nivel', 'Acceso ilimitado para los alumnos', 'Coach Pi'] },
+    note: 'Un código de centro asociado ya da acceso ilimitado y gratuito.',
+    more: 'Ver la página de precios',
+    subject: 'PiSan — avisarme',
+  },
+  faq: {
+    title: 'Preguntas frecuentes',
+    items: [
+      { t: '¿Qué niveles cubre?', d: 'Secundaria y bachillerato: de 6e a Terminale en Francia, del collège al bachillerato en Marruecos y de Grade 6 a Grade 12 en Estados Unidos.' },
+      { t: '¿Sigue PiSan los programas de Francia, Marruecos y Estados Unidos?', d: 'Sí. Los capítulos de cada curso siguen el programa del país elegido (y la modalidad en bachillerato). La fuente de cada programa se indica en la app.' },
+      { t: '¿Es gratis?', d: 'Sí para empezar: 3 ejercicios al día, el diagnóstico, el reto del día y los exámenes. Con el código de un centro asociado, el acceso es ilimitado y gratuito. Los planes de pago aún no están abiertos.' },
+      { t: '¿Qué pasa con los datos personales?', d: 'Los alumnos no tienen e-mail ni contraseña: basta con un apodo. Sin publicidad ni venta de datos. Todo se explica en la página de Privacidad.' },
+      { t: '¿Sirve PiSan para alumnos con dislexia u otras dificultades DYS?', d: 'Un modo DYS ajusta la fuente, el espaciado, los colores y la lectura en voz alta. Pi usa entonces frases muy cortas.' },
+      { t: '¿Se puede usar en clase?', d: 'Sí: el docente crea una clase, comparte un código, asigna recorridos y sigue la clase. Las cuentas docentes las abre el equipo de PiSan: escríbenos.' },
+      { t: '¿En qué dispositivos?', d: 'En el navegador de un móvil, una tableta o un ordenador, y se puede instalar en la pantalla de inicio. La lectura en voz alta depende de las voces del navegador.' },
+    ],
+  },
+  contact: { title: '¿Alguna pregunta?', body: 'Escríbenos: respondemos con gusto a familias, alumnos y centros.', subject: 'Contacto PiSan' },
+  footer: { privacy: 'Privacidad y aviso legal (FR)', families: 'Nota para las familias (FR)', coach: 'El coach Pi y sus límites (FR)', languages: 'Idiomas', contact: 'Contacto', tagline: 'Las mates, paso a paso, a tu ritmo.' },
+};
+
+export const SITE_DICTS: Record<Lang, SiteDict> = { fr, en, ar, es };
+export type { SiteDict };

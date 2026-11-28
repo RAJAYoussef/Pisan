@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -15,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from '@/integrations/supabase/client';
 import { Splash } from '@/components/pisan/splash';
 import { startInstallSupport } from '@/lib/install';
+import { isSitePath } from "@/lib/site";
 
 function NotFoundComponent() {
   return (
@@ -77,6 +79,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -92,12 +95,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { title: "PiSan — Les maths deviennent enfin visuelles" },
       { name: "description", content: "Des mathématiques visuelles, un diagnostic personnalisé et un parcours confiance du collège au lycée." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "PiSan" },
       { property: "og:title", content: "PiSan — Les maths deviennent enfin visuelles" },
       { property: "og:description", content: "Apprendre les mathématiques avec des modèles visuels et progresser à son rythme." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -132,6 +134,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useLocation({ select: l => l.pathname });
   const router = useRouter();
   useEffect(() => { startInstallSupport(import.meta.env.DEV); }, []);
   useEffect(() => {
@@ -147,7 +150,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <Splash />
+      {!isSitePath(pathname) && <Splash />}
     </QueryClientProvider>
   );
 }

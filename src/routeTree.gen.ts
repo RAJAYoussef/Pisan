@@ -11,13 +11,22 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AppRouteImport } from './routes/app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CoachRouteImport } from './routes/coach'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as FamillesRouteImport } from './routes/familles'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TarifsRouteImport } from './routes/tarifs'
 import { Route as AuthenticatedBilanRouteImport } from './routes/_authenticated/bilan'
 import { Route as AuthenticatedTeacherRouteImport } from './routes/_authenticated/teacher'
+import { Route as ArIndexRouteImport } from './routes/ar.index'
+import { Route as ArPricingRouteImport } from './routes/ar.pricing'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as EnIndexRouteImport } from './routes/en.index'
+import { Route as EnPricingRouteImport } from './routes/en.pricing'
+import { Route as EsIndexRouteImport } from './routes/es.index'
+import { Route as EsPreciosRouteImport } from './routes/es.precios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -48,6 +62,16 @@ const FamillesRoute = FamillesRouteImport.update({
   path: '/familles',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TarifsRoute = TarifsRouteImport.update({
+  id: '/tarifs',
+  path: '/tarifs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedBilanRoute = AuthenticatedBilanRouteImport.update({
   id: '/bilan',
   path: '/bilan',
@@ -58,85 +82,178 @@ const AuthenticatedTeacherRoute = AuthenticatedTeacherRouteImport.update({
   path: '/teacher',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ArIndexRoute = ArIndexRouteImport.update({
+  id: '/ar/',
+  path: '/ar/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArPricingRoute = ArPricingRouteImport.update({
+  id: '/ar/pricing',
+  path: '/ar/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/callback',
   path: '/callback',
   getParentRoute: () => AuthRoute,
 } as any)
+const EnIndexRoute = EnIndexRouteImport.update({
+  id: '/en/',
+  path: '/en/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnPricingRoute = EnPricingRouteImport.update({
+  id: '/en/pricing',
+  path: '/en/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsIndexRoute = EsIndexRouteImport.update({
+  id: '/es/',
+  path: '/es/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsPreciosRoute = EsPreciosRouteImport.update({
+  id: '/es/precios',
+  path: '/es/precios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app': typeof AppRoute
   '/auth': typeof AuthRouteWithChildren
   '/coach': typeof CoachRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/familles': typeof FamillesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tarifs': typeof TarifsRoute
   '/bilan': typeof AuthenticatedBilanRoute
   '/teacher': typeof AuthenticatedTeacherRoute
+  '/ar/pricing': typeof ArPricingRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/en/pricing': typeof EnPricingRoute
+  '/es/precios': typeof EsPreciosRoute
+  '/ar/': typeof ArIndexRoute
+  '/en/': typeof EnIndexRoute
+  '/es/': typeof EsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/app': typeof AppRoute
   '/auth': typeof AuthRouteWithChildren
   '/coach': typeof CoachRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/familles': typeof FamillesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tarifs': typeof TarifsRoute
   '/bilan': typeof AuthenticatedBilanRoute
   '/teacher': typeof AuthenticatedTeacherRoute
+  '/ar/pricing': typeof ArPricingRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/en/pricing': typeof EnPricingRoute
+  '/es/precios': typeof EsPreciosRoute
+  '/ar': typeof ArIndexRoute
+  '/en': typeof EnIndexRoute
+  '/es': typeof EsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/app': typeof AppRoute
   '/auth': typeof AuthRouteWithChildren
   '/coach': typeof CoachRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/familles': typeof FamillesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tarifs': typeof TarifsRoute
   '/_authenticated/bilan': typeof AuthenticatedBilanRoute
   '/_authenticated/teacher': typeof AuthenticatedTeacherRoute
+  '/ar/pricing': typeof ArPricingRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/en/pricing': typeof EnPricingRoute
+  '/es/precios': typeof EsPreciosRoute
+  '/ar/': typeof ArIndexRoute
+  '/en/': typeof EnIndexRoute
+  '/es/': typeof EsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/app'
     | '/auth'
     | '/coach'
     | '/confidentialite'
     | '/familles'
+    | '/sitemap.xml'
+    | '/tarifs'
     | '/bilan'
     | '/teacher'
+    | '/ar/pricing'
     | '/auth/callback'
+    | '/en/pricing'
+    | '/es/precios'
+    | '/ar/'
+    | '/en/'
+    | '/es/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/app'
     | '/auth'
     | '/coach'
     | '/confidentialite'
     | '/familles'
+    | '/sitemap.xml'
+    | '/tarifs'
     | '/bilan'
     | '/teacher'
+    | '/ar/pricing'
     | '/auth/callback'
+    | '/en/pricing'
+    | '/es/precios'
+    | '/ar'
+    | '/en'
+    | '/es'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/app'
     | '/auth'
     | '/coach'
     | '/confidentialite'
     | '/familles'
+    | '/sitemap.xml'
+    | '/tarifs'
     | '/_authenticated/bilan'
     | '/_authenticated/teacher'
+    | '/ar/pricing'
     | '/auth/callback'
+    | '/en/pricing'
+    | '/es/precios'
+    | '/ar/'
+    | '/en/'
+    | '/es/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AppRoute: typeof AppRoute
   AuthRoute: typeof AuthRouteWithChildren
   CoachRoute: typeof CoachRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   FamillesRoute: typeof FamillesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TarifsRoute: typeof TarifsRoute
+  ArPricingRoute: typeof ArPricingRoute
+  EnPricingRoute: typeof EnPricingRoute
+  EsPreciosRoute: typeof EsPreciosRoute
+  ArIndexRoute: typeof ArIndexRoute
+  EnIndexRoute: typeof EnIndexRoute
+  EsIndexRoute: typeof EsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -153,6 +270,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -183,6 +307,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamillesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tarifs': {
+      id: '/tarifs'
+      path: '/tarifs'
+      fullPath: '/tarifs'
+      preLoaderRoute: typeof TarifsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/bilan': {
       id: '/_authenticated/bilan'
       path: '/bilan'
@@ -197,12 +335,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeacherRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/ar/': {
+      id: '/ar/'
+      path: '/ar'
+      fullPath: '/ar/'
+      preLoaderRoute: typeof ArIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ar/pricing': {
+      id: '/ar/pricing'
+      path: '/ar/pricing'
+      fullPath: '/ar/pricing'
+      preLoaderRoute: typeof ArPricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/en/': {
+      id: '/en/'
+      path: '/en'
+      fullPath: '/en/'
+      preLoaderRoute: typeof EnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/pricing': {
+      id: '/en/pricing'
+      path: '/en/pricing'
+      fullPath: '/en/pricing'
+      preLoaderRoute: typeof EnPricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/': {
+      id: '/es/'
+      path: '/es'
+      fullPath: '/es/'
+      preLoaderRoute: typeof EsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/es/precios': {
+      id: '/es/precios'
+      path: '/es/precios'
+      fullPath: '/es/precios'
+      preLoaderRoute: typeof EsPreciosRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -233,10 +413,19 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AppRoute: AppRoute,
   AuthRoute: AuthRouteWithChildren,
   CoachRoute: CoachRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   FamillesRoute: FamillesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TarifsRoute: TarifsRoute,
+  ArPricingRoute: ArPricingRoute,
+  EnPricingRoute: EnPricingRoute,
+  EsPreciosRoute: EsPreciosRoute,
+  ArIndexRoute: ArIndexRoute,
+  EnIndexRoute: EnIndexRoute,
+  EsIndexRoute: EsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -3,7 +3,7 @@
   "short_name": "PiSan",
   "description": "Des mathématiques visuelles, un diagnostic et des parcours du collège au lycée.",
   "id": "/",
-  "start_url": "/?source=app",
+  "start_url": "/app?source=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
