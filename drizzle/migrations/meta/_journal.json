@@ -141,6 +141,13 @@
       "when": 1796909273168,
       "tag": "0019_class_assignments_level_explain",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796909758890,
+      "tag": "0020_class_assignments_tighten_grants",
+      "breakpoints": true
     }
   ]
 }
