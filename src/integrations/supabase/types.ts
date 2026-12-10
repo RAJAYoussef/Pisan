@@ -518,6 +518,7 @@ export type Database = {
         Returns: number
       }
       consume_pisan_exercise: { Args: { p_hash: string }; Returns: boolean }
+      delete_pisan_session: { Args: { p_hash: string }; Returns: boolean }
       join_pisan_class: {
         Args: { p_code: string; p_hash: string }
         Returns: string
