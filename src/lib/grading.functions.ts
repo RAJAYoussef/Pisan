@@ -62,7 +62,7 @@ export const submitConsolidation = createServerFn({ method: 'POST' })
 
 /** Début d'un parcours (une compétence) ou d'un mini-contrôle (plusieurs) : le serveur tire l'énoncé et signe un jeton. */
 export const startSkillSession = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ token: credential, kind: z.enum(['skill', 'review', 'series', 'chapter']), skills: z.array(skillId).min(1).max(4), level: z.union([z.literal(2), z.literal(3)]).optional() }).strict())
+  .inputValidator(z.object({ token: credential, kind: z.enum(['skill', 'review', 'series', 'chapter']), skills: z.array(skillId).min(1).max(4), level: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional() }).strict())
   .handler(async ({ data }) => {
     if (data.kind !== 'review' && data.skills.length !== 1) throw new Error('Une seule compétence.');
     const { hash, session } = await loadSession(data.token);

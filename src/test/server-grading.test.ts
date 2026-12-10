@@ -239,7 +239,7 @@ describe('Séries d’entraînement (niveaux 2 et 3)', () => {
   });
   it('a series needs exactly one known skill', async () => {
     await expect(call(fns.startSkillSession, { token: TOKEN, kind: 'series', skills: [target.id, target.id], level: 2 })).rejects.toThrow();
-    await expect(call(fns.startSkillSession, { token: TOKEN, kind: 'series', skills: [target.id], level: 4 })).rejects.toThrow();
+    await expect(call(fns.startSkillSession, { token: TOKEN, kind: 'series', skills: [target.id], level: 5 })).rejects.toThrow();
   });
 });
 
@@ -269,5 +269,20 @@ describe('Épreuve de fin de chapitre', () => {
     expect(db.recorded).toEqual([expect.objectContaining({ kind: 'workshop', chapter, correct: 7, total: 8 })]);
     expect(trialPassed(db.recorded as never, chapter)).toBe(true);
     expect((db.recorded[0] as { skill?: string }).skill).toBeUndefined(); // ne touche pas l'acquisition des compétences
+  });
+});
+
+describe('Série « Expliquer » par le serveur', () => {
+  it('five reasoning questions, graded by the server, recorded as level 4', async () => {
+    const start = await call<{ seeds: number[]; skills: string[]; ticket: string }>(fns.startSkillSession, { token: TOKEN, kind: 'series', skills: ['frac-compare'], level: 4 });
+    expect(start.skills).toHaveLength(5);
+    expect(start.skills.every(id => id.startsWith('fractions.'))).toBe(true);
+    let ticket = start.ticket;
+    const { explainStep } = await import('@/lib/explain');
+    const { seeded } = await import('@/lib/exercises');
+    const steps = start.skills.map((id, i) => explainStep(id, start.seeds[i]!, seeded)!);
+    for (const step of steps) ticket = (await call<{ ok: boolean; ticket: string }>(fns.checkSkillStep, { token: TOKEN, ticket, answer: rightAnswer(step) })).ticket;
+    await call(fns.finishSkillSession, { token: TOKEN, ticket });
+    expect(db.recorded).toEqual([expect.objectContaining({ skill: 'frac-compare', series: 4, correct: 5, total: 5 })]);
   });
 });

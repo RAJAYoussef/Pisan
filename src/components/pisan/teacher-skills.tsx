@@ -57,11 +57,11 @@ export function ClassSkills({ lang, students, kinds }: { lang: Lang; students: C
 // ───────────── Devoirs ─────────────
 
 /** Nom court d'un niveau de devoir. */
-export const levelLabel = (level: AssignmentLevel, lang: Lang) => level === 1 ? say(lang, 'Parcours guidé', 'Guided pathway', 'مسار موجَّه', 'Itinerario guiado') : level === 2 ? say(lang, 'Série en autonomie', 'On-my-own series', 'سلسلة باستقلالية', 'Serie autónoma') : say(lang, 'Défi mélangé', 'Mixed challenge', 'تحدٍّ مختلط', 'Reto mixto');
+export const levelLabel = (level: AssignmentLevel, lang: Lang) => level === 1 ? say(lang, 'Parcours guidé', 'Guided pathway', 'مسار موجَّه', 'Itinerario guiado') : level === 4 ? say(lang, 'Expliquer', 'Explain', 'أشرح', 'Explicar') : level === 2 ? say(lang, 'Série en autonomie', 'On-my-own series', 'سلسلة باستقلالية', 'Serie autónoma') : say(lang, 'Défi mélangé', 'Mixed challenge', 'تحدٍّ مختلط', 'Reto mixto');
 /** Quand le devoir est terminé, selon le niveau. */
 const levelRule = (level: AssignmentLevel, lang: Lang) => level === 1
   ? say(lang, 'Terminé quand chaque compétence est acquise.', 'Done when every skill is mastered.', 'يُنجز عند اكتساب كل كفاية.', 'Hecho cuando todas están adquiridas.')
-  : say(lang, `Terminé quand l’élève réussit une série de niveau ${level} (80 % du premier coup) pour chaque compétence ; s’il n’a jamais fait le parcours guidé, il le fait d’abord.`, `Done when the pupil passes a level ${level} series (80% first try) for each skill; if they never did the guided pathway, they do it first.`, `يُنجز عند نجاح التلميذ في سلسلة من المستوى ${level} (80٪) لكل كفاية.`, `Hecho cuando el alumno supera una serie de nivel ${level} (80 %) en cada competencia.`);
+  : say(lang, `Terminé quand l’élève réussit une série « ${levelLabel(level, 'fr')} » (80 % du premier coup) pour chaque compétence ; s’il n’a jamais fait le parcours guidé, il le fait d’abord.`, `Done when the pupil passes a “${levelLabel(level, 'en')}” series (80% first try) for each skill; if they never did the guided pathway, they do it first.`, `يُنجز عند نجاح التلميذ في سلسلة من المستوى ${level} (80٪) لكل كفاية.`, `Hecho cuando el alumno supera una serie de nivel ${level} (80 %) en cada competencia.`);
 
 const fmtDay = (day: string, lang: Lang) => new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -145,7 +145,7 @@ function AssignmentForm({ lang, kinds, students, draft, setDraft, busy, onSave, 
       <p className="text-xs text-muted-foreground">{draft.kind === 'skills' ? levelRule(draft.level, lang) : t('Une question par compétence, par séries de 4 ; terminé quand tout est passé (vous voyez les résultats).', 'One question per skill, in sets of 4; done when all are taken (you see the results).', 'سؤال لكل كفاية.', 'Una pregunta por competencia.')}</p>
     </fieldset>
     {draft.kind === 'skills' && <fieldset className="mt-4"><legend className="field-label">{t('Niveau', 'Level', 'المستوى', 'Nivel')}</legend>
-      <div className="role-tabs mt-2">{([1, 2, 3] as const).map(l => <button key={l} type="button" role="radio" aria-checked={draft.level === l} aria-selected={draft.level === l} className="role-tab" onClick={() => setDraft({ ...draft, level: l })}>{levelLabel(l, lang)}</button>)}</div>
+      <div className="role-tabs mt-2">{([1, 4, 2, 3] as const).map(l => <button key={l} type="button" role="radio" aria-checked={draft.level === l} aria-selected={draft.level === l} className="role-tab" onClick={() => setDraft({ ...draft, level: l })}>{levelLabel(l, lang)}</button>)}</div>
     </fieldset>}
     <fieldset className="mt-4"><legend className="field-label">{t('Compétences', 'Skills', 'الكفايات', 'Competencias')} · {draft.skillIds.length} {t('choisie(s)', 'chosen', 'مختارة', 'elegida(s)')}</legend>
       <div className="mt-2 grid gap-2">{kinds.map(k => {

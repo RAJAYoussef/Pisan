@@ -30,6 +30,7 @@ import { buildFractionTransferTask, evaluateFractionTransfer } from '@/lib/fract
 import type { FractionJournalEventType } from '@/lib/fraction-journal';
 import type { SeriesLevel, SkillEngine, StepAnswer } from '@/lib/skill-session';
 import { LevelPicker, seriesUnlocked } from './level-picker';
+import { hasExplain } from '@/lib/explain';
 
 type WidgetState = Extract<StepAnswer, { type: 'widget' }>['state'];
 
@@ -149,7 +150,7 @@ export function SkillActivity({ lang, skill, engine, onBack, attempts, onFractio
     {back}
     <div className="section-heading"><span className="eyebrow">{say(lang, 'Parcours de compétences', 'Skill pathway', 'مسار الكفايات', 'Itinerario de competencias')}</span><h1>{show(activity.title)}</h1></div>
     {intro && <PhaseStepper lang={lang} phase="practice" onPhase={setPhase} manipulate={Boolean(intro.manip)} />}
-    {onSeries && <LevelPicker lang={lang} current={1} unlocked={levelsOpen || seriesUnlocked(attempts, skill.id) || Boolean(done)} onPick={level => { if (level !== 1) onSeries(level); }} />}
+    {onSeries && <LevelPicker lang={lang} current={1} explain={hasExplain(skill.chapter)} unlocked={levelsOpen || seriesUnlocked(attempts, skill.id) || Boolean(done)} onPick={level => { if (level !== 1) onSeries(level); }} />}
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <PointsBadge lang={lang} points={points} combo={streak} />
       {intro && !done && <Button variant="ghost" size="sm" aria-expanded={lessonOpen} onClick={() => setLessonOpen(o => !o)}><BookOpen />{lessonOpen ? say(lang, 'Masquer le cours', 'Hide the lesson', 'إخفاء الدرس', 'Ocultar la lección') : say(lang, 'Revoir le cours', 'See the lesson', 'مراجعة الدرس', 'Ver la lección')}</Button>}

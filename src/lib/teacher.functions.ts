@@ -145,9 +145,9 @@ export const classAssignments = createServerFn({method:'POST'}).middleware([requ
  return rows.data.map(r=>({...r,kind:(r.kind==='review'?'review':'skills') as 'skills'|'review'}));
 });
 
-const assignmentInput = {classId:z.string().uuid(),title:z.string().trim().min(1).max(80),skillIds:z.array(skillId).min(1).max(60),dueDate:z.string().refine(d=>validDueDate(d),'Invalid date'),kind:z.enum(['skills','review']).default('skills'),level:z.union([z.literal(1),z.literal(2),z.literal(3)]).default(1),memberIds:z.array(z.string().uuid()).min(1).max(200).nullable().default(null)};
+const assignmentInput = {classId:z.string().uuid(),title:z.string().trim().min(1).max(80),skillIds:z.array(skillId).min(1).max(60),dueDate:z.string().refine(d=>validDueDate(d),'Invalid date'),kind:z.enum(['skills','review']).default('skills'),level:z.union([z.literal(1),z.literal(2),z.literal(3),z.literal(4)]).default(1),memberIds:z.array(z.string().uuid()).min(1).max(200).nullable().default(null)};
 /** Vérifie que la classe est à l'appelant et que les élèves choisis en font partie ; renvoie la ligne à écrire. */
-async function assignmentRow(supabase: SupabaseClient<Database>, userId: string, data: { classId: string; title: string; skillIds: string[]; dueDate: string; kind: 'skills' | 'review'; level: 1 | 2 | 3; memberIds: string[] | null }) {
+async function assignmentRow(supabase: SupabaseClient<Database>, userId: string, data: { classId: string; title: string; skillIds: string[]; dueDate: string; kind: 'skills' | 'review'; level: 1 | 2 | 3 | 4; memberIds: string[] | null }) {
  const owned=await supabase.from('classes').select('id').eq('id',data.classId).eq('teacher_id',userId).single();
  if(owned.error || !owned.data) throw new Error('Forbidden');
  let members: string[] | null = null;

@@ -6,6 +6,8 @@
 import { INSCRIBED_SPAN, type FigureKind } from './figures';
 import { chipsOk, getSkill, numberOk, reviewStep, sentenceOk, skillNotion, skillsFor, skillStatus, type Skill, type Step } from './skills';
 import type { Attempt } from './pisan';
+import { explainSeries, explainStep, hasExplain } from './explain';
+import { seeded } from './exercises';
 
 export type StepAnswer =
   | { type: 'choice'; choice: number }
@@ -78,11 +80,13 @@ export const TICKET_HOURS = 6;
 // ───────────── Séries d'entraînement (niveaux 2 et 3) ─────────────
 // Niveau 1 = le parcours guidé. Niveau 2 : 5 questions de la compétence, nouveaux nombres, indice après une erreur.
 // Niveau 3 : 6 questions mélangées avec des compétences vues avant dans le chapitre, indice après deux erreurs.
-export type SeriesLevel = 2 | 3;
-export const SERIES_LENGTH: Record<SeriesLevel, number> = { 2: 5, 3: 6 };
+/** 2 : en autonomie ; 3 : défi mélangé ; 4 : « Expliquer » (juger un raisonnement, src/lib/explain.ts). */
+export type SeriesLevel = 2 | 3 | 4;
+export const SERIES_LENGTH: Record<SeriesLevel, number> = { 2: 5, 3: 6, 4: 5 };
 /** Les compétences des questions d'une série, dans l'ordre (tirées par le serveur). */
 export function seriesSkills(skill: Skill, level: SeriesLevel, rand: () => number = Math.random): string[] {
   if (level === 2) return Array.from({ length: SERIES_LENGTH[2] }, () => skill.id);
+  if (level === 4) return explainSeries(skill.chapter, skill.id, SERIES_LENGTH[4], rand);
   const chapter = skillsFor(skill.chapter);
   const before = chapter.slice(0, Math.max(0, chapter.findIndex(s => s.id === skill.id))).map(s => s.id);
   const others = Array.from({ length: 3 }, () => (before.length ? before[Math.floor(rand() * before.length)]! : skill.id));
@@ -122,7 +126,13 @@ export async function readTicket(token: string, secret: string | string[], hash:
 }
 
 /** Les étapes d'un parcours (une activité) ou d'un mini-contrôle (une étape par compétence). */
-export function ticketSteps(t: Pick<Ticket, 'kind' | 'skills' | 'seeds'>): Step[] | null {
+export function ticketSteps(t: Pick<Ticket, 'kind' | 'skills' | 'seeds' | 'series'>): Step[] | null {
+  // « Expliquer » : les questions viennent du registre des raisonnements, pas des compétences.
+  if (t.kind === 'series' && t.series?.level === 4) {
+    if (!t.skills.length || t.skills.length > SERIES_LENGTH[4] || t.skills.length !== t.seeds.length) return null;
+    const steps = t.skills.map((id, i) => explainStep(id, t.seeds[i]!, seeded));
+    return steps.some(s => !s) ? null : steps as Step[];
+  }
   const skills = t.skills.map(getSkill);
   if (skills.some(s => !s) || !skills.length || skills.length !== t.seeds.length) return null;
   if ((t.kind === 'series' && skills.length > 6) || (t.kind === 'chapter' && skills.length > TRIAL_LENGTH)) return null;
@@ -237,5 +247,6 @@ export function startTrial(hash: string, kind: FigureKind, rand: () => number = 
 /** Le jeton d'une série (null si la compétence n'existe pas). */
 export function startSeries(hash: string, skillId: string, level: SeriesLevel, rand: () => number = Math.random, now = Date.now()): Ticket | null {
   const skill = getSkill(skillId);
-  return skill ? newTicket(hash, 'series', seriesSkills(skill, level, rand), rand, now, { level, skill: skill.id }) : null;
+  if (!skill || (level === 4 && !hasExplain(skill.chapter))) return null;
+  return newTicket(hash, 'series', seriesSkills(skill, level, rand), rand, now, { level, skill: skill.id });
 }

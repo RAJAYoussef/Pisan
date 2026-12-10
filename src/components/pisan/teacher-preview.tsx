@@ -9,6 +9,7 @@ import { say } from '@/lib/pisan';
 import { localEngine, type SeriesLevel } from '@/lib/skill-session';
 import { getSkill, skillsFor, type Skill } from '@/lib/skills';
 import { CHAPTER_NAMES } from './chapter-names';
+import { hasExplain } from '@/lib/explain';
 import { SeriesActivity } from './series';
 import { SkillActivity } from './skills';
 
@@ -45,7 +46,7 @@ export function ActivityPreview({ lang, kinds }: { lang: Lang; kinds: FigureKind
   const [open, setOpen] = useState(false);
   if (!kinds.length) return null;
   const skill = getSkill(skillId) ?? skills[0] ?? null;
-  const levelName = (l: 1 | SeriesLevel) => l === 1 ? say(lang, '1 · Guidé', '1 · Guided', '1 · موجَّه', '1 · Guiado') : l === 2 ? say(lang, '2 · En autonomie', '2 · On my own', '2 · باستقلالية', '2 · Autónomo') : say(lang, '3 · Défi mélangé', '3 · Mixed challenge', '3 · تحدٍّ مختلط', '3 · Reto mixto');
+  const levelName = (l: 1 | SeriesLevel) => l === 4 ? say(lang, 'Expliquer', 'Explain', 'أشرح', 'Explicar') : l === 1 ? say(lang, 'Guidé', 'Guided', 'موجَّه', 'Guiado') : l === 2 ? say(lang, 'En autonomie', 'On my own', 'باستقلالية', 'Autónomo') : say(lang, 'Défi mélangé', 'Mixed challenge', 'تحدٍّ مختلط', 'Reto mixto');
   return <section className="mt-10">
     <h3 className="text-xl">{say(lang, 'Essayer une activité', 'Try an activity', 'جرّب نشاطًا', 'Probar una actividad')}</h3>
     <p className="mt-1 text-sm text-muted-foreground">{say(lang, 'Faites un parcours ou une série comme un élève, avant de le donner en devoir. Rien n’est enregistré.', 'Do a pathway or a series as a pupil would, before assigning it. Nothing is saved.', 'أنجز مسارًا أو سلسلة كما يفعل التلميذ قبل إسنادها. لا يُحفظ شيء.', 'Haga un itinerario o una serie como un alumno antes de asignarla. No se guarda nada.')}</p>
@@ -55,7 +56,7 @@ export function ActivityPreview({ lang, kinds }: { lang: Lang; kinds: FigureKind
       <div><label className="field-label" htmlFor="preview-skill">{say(lang, 'Compétence', 'Skill', 'الكفاية', 'Competencia')}</label>
         <select id="preview-skill" className="form-select" value={skill?.id ?? ''} onChange={e => setSkillId(e.target.value)}>{skills.map(s => <option key={s.id} value={s.id}>{s.title[lang]}</option>)}</select></div>
       <div><label className="field-label" htmlFor="preview-level">{say(lang, 'Niveau', 'Level', 'المستوى', 'Nivel')}</label>
-        <select id="preview-level" className="form-select" value={level} onChange={e => setLevel(Number(e.target.value) as 1 | SeriesLevel)}>{([1, 2, 3] as const).map(l => <option key={l} value={l}>{levelName(l)}</option>)}</select></div>
+        <select id="preview-level" className="form-select" value={level} onChange={e => setLevel(Number(e.target.value) as 1 | SeriesLevel)}>{([1, 4, 2, 3] as const).filter(l => l !== 4 || (kind && hasExplain(kind))).map(l => <option key={l} value={l}>{levelName(l)}</option>)}</select></div>
       <Button disabled={!skill} onClick={() => setOpen(true)}><Eye />{say(lang, 'Essayer', 'Try it', 'جرّب', 'Probar')}</Button>
     </div>
     {open && skill && <PreviewOverlay lang={lang} skill={skill} level={level} onClose={() => setOpen(false)} />}
