@@ -96,6 +96,70 @@ export type Database = {
           },
         ]
       }
+      class_surveys: {
+        Row: {
+          class_id: string
+          created_at: string
+          id: string
+          open: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          id?: string
+          open?: boolean
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          id?: string
+          open?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_surveys_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_teachers: {
+        Row: {
+          added_at: string
+          class_id: string
+          teacher_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          class_id: string
+          teacher_id: string
+        }
+        Update: {
+          added_at?: string
+          class_id?: string
+          teacher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_teachers_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_teachers_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_test_results: {
         Row: {
           correct: number
@@ -466,6 +530,39 @@ export type Database = {
         }
         Relationships: []
       }
+      survey_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          id: string
+          respondent: string
+          survey_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          created_at?: string
+          id?: string
+          respondent: string
+          survey_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          respondent?: string
+          survey_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "class_surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teachers: {
         Row: {
           display_name: string
@@ -545,6 +642,7 @@ export type Database = {
         Args: { p_hash: string; p_ref: string }
         Returns: Json
       }
+      pisan_teaches: { Args: { p_class: string }; Returns: boolean }
       record_pisan_streak: {
         Args: { p_day: string; p_hash: string }
         Returns: Json
