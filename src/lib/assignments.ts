@@ -5,7 +5,12 @@ import { getSkill, skillStatus, type Skill } from './skills';
 
 /** « skills » : faire les parcours jusqu'à les acquérir ; « review » : un mini-contrôle sur ces compétences. */
 export type AssignmentKind = 'skills' | 'review';
-export type Assignment = { id: string; title: string; skill_ids: string[]; due_date: string; created_at?: string; class_name?: string; kind?: AssignmentKind; member_ids?: string[] | null };
+export type Assignment = { id: string; title: string; skill_ids: string[]; due_date: string; created_at?: string; class_name?: string; kind?: AssignmentKind; member_ids?: string[] | null; /** Parcours : 1 guidé (acquérir), 2 série en autonomie, 3 défi mélangé. */ level?: number };
+export type AssignmentLevel = 1 | 2 | 3;
+/** Le niveau demandé (1 par défaut, et pour les mini-contrôles). */
+export const assignmentLevel = (a: Pick<Assignment, 'kind' | 'level'>): AssignmentLevel => (a.kind === 'review' ? 1 : a.level === 2 || a.level === 3 ? a.level : 1);
+/** Une série réussie : au moins 80 % de réponses justes du premier coup (4 sur 5 au niveau 2, 5 sur 6 au niveau 3). */
+export const SERIES_PASS = 0.8;
 /** Un mini-contrôle porte sur 4 compétences au plus à la fois (limite du serveur) : les suivantes viennent ensuite. */
 export const REVIEW_BATCH = 4;
 type SkillAttempt = Parameters<typeof skillStatus>[0][number];
@@ -33,8 +38,23 @@ export function reviewedSince(attempts: SkillAttempt[], skillId: string, since?:
   return attempts.some(a => a.skill === skillId && a.review === true && Date.parse(a.date) >= from);
 }
 
-export function assignmentProgress(attempts: SkillAttempt[], a: Pick<Assignment, 'skill_ids' | 'kind' | 'created_at'>) {
+/** Une série du niveau demandé, réussie depuis la création du devoir. */
+export function seriesPassedSince(attempts: SkillAttempt[], skillId: string, level: 2 | 3, since?: string): boolean {
+  const from = since ? Date.parse(since) : 0;
+  return attempts.some(a => a.skill === skillId && a.series === level && Date.parse(a.date) >= from && a.total > 0 && a.correct / a.total >= SERIES_PASS);
+}
+/** Le parcours guidé a-t-il été terminé une fois (condition pour ouvrir les séries) ? */
+const guidedDone = (attempts: SkillAttempt[], skillId: string) => attempts.some(a => a.skill === skillId && !a.review && !a.series);
+
+export function assignmentProgress(attempts: SkillAttempt[], a: Pick<Assignment, 'skill_ids' | 'kind' | 'created_at' | 'level'>) {
   const skills = knownSkills(a.skill_ids);
+  const level = assignmentLevel(a);
+  if (level > 1) {
+    const done = skills.filter(s => seriesPassedSince(attempts, s.id, level as 2 | 3, a.created_at)).length;
+    const from = a.created_at ? Date.parse(a.created_at) : 0;
+    const started = done > 0 || skills.some(s => attempts.some(t => t.skill === s.id && Date.parse(t.date) >= from));
+    return { done, total: skills.length, complete: skills.length > 0 && done === skills.length, started };
+  }
   const done = a.kind === 'review'
     ? skills.filter(s => reviewedSince(attempts, s.id, a.created_at)).length
     : skills.filter(s => skillStatus(attempts, s.id) === 'mastered').length;
@@ -43,7 +63,14 @@ export function assignmentProgress(attempts: SkillAttempt[], a: Pick<Assignment,
 }
 
 /** Ce que l'élève ouvre en touchant le devoir : un parcours, ou le prochain mini-contrôle (4 compétences au plus). */
-export function assignmentTarget(attempts: SkillAttempt[], a: Pick<Assignment, 'skill_ids' | 'kind' | 'created_at'>): { kind: 'skill'; skill: Skill } | { kind: 'review'; skills: Skill[] } | null {
+export function assignmentTarget(attempts: SkillAttempt[], a: Pick<Assignment, 'skill_ids' | 'kind' | 'created_at' | 'level'>): { kind: 'skill'; skill: Skill } | { kind: 'review'; skills: Skill[] } | { kind: 'series'; skill: Skill; level: 2 | 3 } | null {
+  const level = assignmentLevel(a);
+  if (level > 1) {
+    // Série demandée : la première compétence pas encore réussie ; parcours guidé d'abord s'il n'a jamais été fait.
+    const skill = knownSkills(a.skill_ids).find(s => !seriesPassedSince(attempts, s.id, level as 2 | 3, a.created_at));
+    if (!skill) return null;
+    return guidedDone(attempts, skill.id) ? { kind: 'series', skill, level: level as 2 | 3 } : { kind: 'skill', skill };
+  }
   if (a.kind === 'review') {
     const left = knownSkills(a.skill_ids).filter(s => !reviewedSince(attempts, s.id, a.created_at)).slice(0, REVIEW_BATCH);
     return left.length ? { kind: 'review', skills: left } : null;

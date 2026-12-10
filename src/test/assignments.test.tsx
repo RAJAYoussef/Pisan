@@ -117,7 +117,7 @@ describe('Devoirs : écran professeur', () => {
     for (const name of ['Direction, sens, longueur', 'Translation']) fireEvent.click(screen.getByLabelText(name));
     fireEvent.click(screen.getByRole('button', { name: 'Assigner à la classe' }));
     await waitFor(() => expect(created).toHaveLength(1));
-    expect(created[0]).toEqual({ classId: 'c1', title: 'Vecteurs', skillIds: ['vec-characterise', 'vec-translation'], dueDate: addDays(todayIso(), 7), kind: 'skills', memberIds: null });
+    expect(created[0]).toEqual({ classId: 'c1', title: 'Vecteurs', skillIds: ['vec-characterise', 'vec-translation'], dueDate: addDays(todayIso(), 7), kind: 'skills', level: 1, memberIds: null });
     fireEvent.click(await screen.findByRole('button', { name: /Vecteurs.*1\/2 terminé/ }));
     expect(screen.getByText('✓ Terminé')).toBeTruthy();
     expect(screen.getByText('0/2')).toBeTruthy();

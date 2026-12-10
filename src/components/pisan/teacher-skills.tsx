@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Check, Pencil, Plus, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { addDays, assignedTo, assignmentProgress, daysLeft, knownSkills, todayIso, validDueDate, type AssignmentKind } from '@/lib/assignments';
+import { addDays, assignedTo, assignmentLevel, assignmentProgress, daysLeft, knownSkills, todayIso, validDueDate, type AssignmentKind, type AssignmentLevel } from '@/lib/assignments';
 import { classAssignments, createAssignment, deleteAssignment, updateAssignment } from '@/lib/teacher.functions';
 import { blockingSkills, type ClassStudent } from '@/lib/classroom';
 import type { FigureKind } from '@/lib/figures';
@@ -55,11 +55,18 @@ export function ClassSkills({ lang, students, kinds }: { lang: Lang; students: C
 
 // ───────────── Devoirs ─────────────
 
+/** Nom court d'un niveau de devoir. */
+export const levelLabel = (level: AssignmentLevel, lang: Lang) => level === 1 ? say(lang, 'Parcours guidé', 'Guided pathway', 'مسار موجَّه', 'Itinerario guiado') : level === 2 ? say(lang, 'Série en autonomie', 'On-my-own series', 'سلسلة باستقلالية', 'Serie autónoma') : say(lang, 'Défi mélangé', 'Mixed challenge', 'تحدٍّ مختلط', 'Reto mixto');
+/** Quand le devoir est terminé, selon le niveau. */
+const levelRule = (level: AssignmentLevel, lang: Lang) => level === 1
+  ? say(lang, 'Terminé quand chaque compétence est acquise.', 'Done when every skill is mastered.', 'يُنجز عند اكتساب كل كفاية.', 'Hecho cuando todas están adquiridas.')
+  : say(lang, `Terminé quand l’élève réussit une série de niveau ${level} (80 % du premier coup) pour chaque compétence ; s’il n’a jamais fait le parcours guidé, il le fait d’abord.`, `Done when the pupil passes a level ${level} series (80% first try) for each skill; if they never did the guided pathway, they do it first.`, `يُنجز عند نجاح التلميذ في سلسلة من المستوى ${level} (80٪) لكل كفاية.`, `Hecho cuando el alumno supera una serie de nivel ${level} (80 %) en cada competencia.`);
+
 const fmtDay = (day: string, lang: Lang) => new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-type Draft = { id: string | null; kind: AssignmentKind; skillIds: string[]; title: string; due: string; everyone: boolean; memberIds: string[] };
-const emptyDraft = (): Draft => ({ id: null, kind: 'skills', skillIds: [], title: '', due: addDays(todayIso(), 7), everyone: true, memberIds: [] });
-type Row = { id: string; title: string; skill_ids: string[]; due_date: string; created_at: string; kind: AssignmentKind; member_ids: string[] | null };
+type Draft = { id: string | null; kind: AssignmentKind; level: AssignmentLevel; skillIds: string[]; title: string; due: string; everyone: boolean; memberIds: string[] };
+const emptyDraft = (): Draft => ({ id: null, kind: 'skills', level: 1, skillIds: [], title: '', due: addDays(todayIso(), 7), everyone: true, memberIds: [] });
+type Row = { id: string; title: string; skill_ids: string[]; due_date: string; created_at: string; kind: AssignmentKind; member_ids: string[] | null; level: number };
 
 /** Créer ou modifier un devoir (parcours ou mini-contrôle, un ou plusieurs chapitres, toute la classe ou certains élèves) et suivre qui l'a terminé. */
 export function ClassAssignments({ lang, classId, kinds, students }: { lang: Lang; classId: string; kinds: FigureKind[]; students: ClassStudent[] }) {
@@ -74,14 +81,14 @@ export function ClassAssignments({ lang, classId, kinds, students }: { lang: Lan
   if (!kinds.length) return null;
   const refresh = () => qc.invalidateQueries({ queryKey: ['class-assignments', classId] });
   const t = (fr: string, en: string, ar: string, es: string) => say(lang, fr, en, ar, es);
-  const edit = (r: Row) => setDraft({ id: r.id, kind: r.kind, skillIds: r.skill_ids, title: r.title, due: r.due_date, everyone: !r.member_ids, memberIds: r.member_ids ?? [] });
+  const edit = (r: Row) => setDraft({ id: r.id, kind: r.kind, level: assignmentLevel(r), skillIds: r.skill_ids, title: r.title, due: r.due_date, everyone: !r.member_ids, memberIds: r.member_ids ?? [] });
   async function save() {
     if (!draft) return;
     if (!draft.skillIds.length || !validDueDate(draft.due)) { setError(t('Choisis au moins une compétence et une date à venir.', 'Pick at least one skill and a future date.', 'اختر كفاية واحدة على الأقل وتاريخًا قادمًا.', 'Elige al menos una competencia y una fecha futura.')); return; }
     if (!draft.everyone && !draft.memberIds.length) { setError(t('Choisis au moins un élève.', 'Pick at least one pupil.', 'اختر تلميذًا واحدًا على الأقل.', 'Elige al menos un alumno.')); return; }
     const firstKind = knownSkills(draft.skillIds)[0]?.chapter;
     const title = (draft.title.trim() || (firstKind ? CHAPTER_NAMES[firstKind][lang] : t('Devoir', 'Assignment', 'واجب', 'Tarea'))).slice(0, 80);
-    const data = { classId, title, skillIds: draft.skillIds, dueDate: draft.due, kind: draft.kind, memberIds: draft.everyone ? null : draft.memberIds };
+    const data = { classId, title, skillIds: draft.skillIds, dueDate: draft.due, kind: draft.kind, level: draft.kind === 'review' ? 1 as const : draft.level, memberIds: draft.everyone ? null : draft.memberIds };
     setBusy(true); setError('');
     try { if (draft.id) await updateFn({ data: { ...data, id: draft.id } }); else await createFn({ data }); await refresh(); setDraft(null); }
     catch { setError(t('Le devoir n’a pas pu être enregistré.', 'The assignment could not be saved.', 'تعذر حفظ الواجب.', 'No se pudo guardar la tarea.')); }
@@ -106,7 +113,7 @@ export function ClassAssignments({ lang, classId, kinds, students }: { lang: Lan
       return <li key={a.id} className="assign-item">
         <button type="button" className="assign-head" aria-expanded={openId === a.id} onClick={() => setOpenId(openId === a.id ? '' : a.id)}>
           <span className="min-w-0 flex-1 text-start"><span className="block font-bold">{a.title}</span>
-            <span className={`block text-xs ${left < 0 ? 'text-destructive' : 'text-muted-foreground'}`}>{a.kind === 'review' ? t('Mini-contrôle', 'Quick check', 'مراقبة قصيرة', 'Mini control') : t('Parcours', 'Pathways', 'مسارات', 'Itinerarios')} · {a.skill_ids.length} {t('compétence(s)', 'skill(s)', 'كفاية', 'competencia(s)')} · {a.member_ids ? `${a.member_ids.length} ${t('élève(s)', 'pupil(s)', 'تلميذ', 'alumno(s)')}` : t('toute la classe', 'whole class', 'كل القسم', 'toda la clase')} · {t('pour le', 'due', 'قبل', 'para el')} {fmtDay(a.due_date, lang)}</span></span>
+            <span className={`block text-xs ${left < 0 ? 'text-destructive' : 'text-muted-foreground'}`}>{a.kind === 'review' ? t('Mini-contrôle', 'Quick check', 'مراقبة قصيرة', 'Mini control') : levelLabel(assignmentLevel(a), lang)} · {a.skill_ids.length} {t('compétence(s)', 'skill(s)', 'كفاية', 'competencia(s)')} · {a.member_ids ? `${a.member_ids.length} ${t('élève(s)', 'pupil(s)', 'تلميذ', 'alumno(s)')}` : t('toute la classe', 'whole class', 'كل القسم', 'toda la clase')} · {t('pour le', 'due', 'قبل', 'para el')} {fmtDay(a.due_date, lang)}</span></span>
           <span className="pill shrink-0">{finished}/{targeted.length} {t('terminé', 'done', 'أنهوا', 'hecho')}</span>
         </button>
         {openId === a.id && <div className="assign-body">
@@ -134,8 +141,11 @@ function AssignmentForm({ lang, kinds, students, draft, setDraft, busy, onSave, 
   return <div className="assign-form">
     <fieldset><legend className="field-label">{t('Type de devoir', 'Assignment type', 'نوع الواجب', 'Tipo de tarea')}</legend>
       <div className="role-tabs mt-2">{(['skills', 'review'] as const).map(k => <button key={k} type="button" role="radio" aria-checked={draft.kind === k} aria-selected={draft.kind === k} className="role-tab" onClick={() => setDraft({ ...draft, kind: k })}>{k === 'skills' ? t('Parcours à faire', 'Pathways to do', 'مسارات', 'Itinerarios') : t('Mini-contrôle', 'Quick check', 'مراقبة قصيرة', 'Mini control')}</button>)}</div>
-      <p className="text-xs text-muted-foreground">{draft.kind === 'skills' ? t('Terminé quand chaque compétence est acquise.', 'Done when every skill is mastered.', 'يُنجز عند اكتساب كل كفاية.', 'Hecho cuando todas están adquiridas.') : t('Une question par compétence, par séries de 4 ; terminé quand tout est passé (vous voyez les résultats).', 'One question per skill, in sets of 4; done when all are taken (you see the results).', 'سؤال لكل كفاية.', 'Una pregunta por competencia.')}</p>
+      <p className="text-xs text-muted-foreground">{draft.kind === 'skills' ? levelRule(draft.level, lang) : t('Une question par compétence, par séries de 4 ; terminé quand tout est passé (vous voyez les résultats).', 'One question per skill, in sets of 4; done when all are taken (you see the results).', 'سؤال لكل كفاية.', 'Una pregunta por competencia.')}</p>
     </fieldset>
+    {draft.kind === 'skills' && <fieldset className="mt-4"><legend className="field-label">{t('Niveau', 'Level', 'المستوى', 'Nivel')}</legend>
+      <div className="role-tabs mt-2">{([1, 2, 3] as const).map(l => <button key={l} type="button" role="radio" aria-checked={draft.level === l} aria-selected={draft.level === l} className="role-tab" onClick={() => setDraft({ ...draft, level: l })}>{levelLabel(l, lang)}</button>)}</div>
+    </fieldset>}
     <fieldset className="mt-4"><legend className="field-label">{t('Compétences', 'Skills', 'الكفايات', 'Competencias')} · {draft.skillIds.length} {t('choisie(s)', 'chosen', 'مختارة', 'elegida(s)')}</legend>
       <div className="mt-2 grid gap-2">{kinds.map(k => {
         const skills = skillsFor(k), n = skills.filter(s => has(s.id)).length;

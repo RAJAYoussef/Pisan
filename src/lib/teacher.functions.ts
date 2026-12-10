@@ -140,14 +140,14 @@ const skillId = z.string().max(40).refine(id => getSkill(id) !== null, 'Unknown 
 
 /** Les devoirs d'une classe : la RLS du client de l'appelant garantit que c'est sa classe. */
 export const classAssignments = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({classId:z.string().uuid()}).strict()).handler(async ({data,context})=>{
- const rows=await context.supabase.from('class_assignments').select('id,title,skill_ids,due_date,created_at,kind,member_ids').eq('class_id',data.classId).order('due_date');
+ const rows=await context.supabase.from('class_assignments').select('id,title,skill_ids,due_date,created_at,kind,member_ids,level').eq('class_id',data.classId).order('due_date');
  if(rows.error) throw new Error('Unavailable');
  return rows.data.map(r=>({...r,kind:(r.kind==='review'?'review':'skills') as 'skills'|'review'}));
 });
 
-const assignmentInput = {classId:z.string().uuid(),title:z.string().trim().min(1).max(80),skillIds:z.array(skillId).min(1).max(60),dueDate:z.string().refine(d=>validDueDate(d),'Invalid date'),kind:z.enum(['skills','review']).default('skills'),memberIds:z.array(z.string().uuid()).min(1).max(200).nullable().default(null)};
+const assignmentInput = {classId:z.string().uuid(),title:z.string().trim().min(1).max(80),skillIds:z.array(skillId).min(1).max(60),dueDate:z.string().refine(d=>validDueDate(d),'Invalid date'),kind:z.enum(['skills','review']).default('skills'),level:z.union([z.literal(1),z.literal(2),z.literal(3)]).default(1),memberIds:z.array(z.string().uuid()).min(1).max(200).nullable().default(null)};
 /** Vérifie que la classe est à l'appelant et que les élèves choisis en font partie ; renvoie la ligne à écrire. */
-async function assignmentRow(supabase: SupabaseClient<Database>, userId: string, data: { classId: string; title: string; skillIds: string[]; dueDate: string; kind: 'skills' | 'review'; memberIds: string[] | null }) {
+async function assignmentRow(supabase: SupabaseClient<Database>, userId: string, data: { classId: string; title: string; skillIds: string[]; dueDate: string; kind: 'skills' | 'review'; level: 1 | 2 | 3; memberIds: string[] | null }) {
  const owned=await supabase.from('classes').select('id').eq('id',data.classId).eq('teacher_id',userId).single();
  if(owned.error || !owned.data) throw new Error('Forbidden');
  let members: string[] | null = null;
@@ -158,7 +158,8 @@ async function assignmentRow(supabase: SupabaseClient<Database>, userId: string,
   members=[...new Set(data.memberIds)].filter(id=>known.has(id));
   if(!members.length) throw new Error('No student');
  }
- return {title:data.title,skill_ids:[...new Set(data.skillIds)],due_date:data.dueDate,kind:data.kind,member_ids:members};
+ // Le niveau ne concerne que les parcours ; un mini-contrôle reste au niveau 1.
+ return {title:data.title,skill_ids:[...new Set(data.skillIds)],due_date:data.dueDate,kind:data.kind,level:data.kind==='review'?1:data.level,member_ids:members};
 }
 
 export const createAssignment = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object(assignmentInput).strict()).handler(async ({data,context})=>{
@@ -190,9 +191,9 @@ export const studentAssignments = createServerFn({method:'POST'}).inputValidator
  const members=await supabaseAdmin.from('class_members').select('id,class_id,classes(name)').eq('token_hash',hash);
  if(members.error) throw new Error('Unavailable');
  if(!members.data.length) return [];
- const rows=await supabaseAdmin.from('class_assignments').select('id,title,skill_ids,due_date,class_id,created_at,kind,member_ids').in('class_id',members.data.map(m=>m.class_id)).gte('due_date',addDays(todayIso(),-7)).order('due_date').limit(40);
+ const rows=await supabaseAdmin.from('class_assignments').select('id,title,skill_ids,due_date,class_id,created_at,kind,member_ids,level').in('class_id',members.data.map(m=>m.class_id)).gte('due_date',addDays(todayIso(),-7)).order('due_date').limit(40);
  if(rows.error) throw new Error('Unavailable');
  // Un devoir donné à certains élèves seulement n'est montré qu'à eux (jamais la liste des autres).
  return rows.data.filter(r=>{const me=members.data.find(m=>m.class_id===r.class_id);return me && (!r.member_ids || r.member_ids.includes(me.id));}).slice(0,20)
-  .map(r=>({id:r.id,title:r.title,skill_ids:r.skill_ids,due_date:r.due_date,created_at:r.created_at,kind:(r.kind==='review'?'review':'skills') as 'skills'|'review',class_name:members.data.find(m=>m.class_id===r.class_id)?.classes.name ?? ''}));
+  .map(r=>({id:r.id,title:r.title,skill_ids:r.skill_ids,due_date:r.due_date,created_at:r.created_at,kind:(r.kind==='review'?'review':'skills') as 'skills'|'review',level:r.level,class_name:members.data.find(m=>m.class_id===r.class_id)?.classes.name ?? ''}));
 });

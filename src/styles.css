@@ -1244,3 +1244,13 @@ button.ws-score .points-badge { padding: 4px 8px; font-size: .8rem; white-space:
 .site-faq p { padding: 0 1.25rem 1.1rem; color: var(--muted-foreground); }
 .site-footer { background: var(--card); border-top: 2px solid var(--border); }
 html { scroll-padding-top: 5rem; }
+/* QR code de classe (à projeter) */
+.class-qr { display: block; width: min(100%, 360px); aspect-ratio: 1; margin: 8px auto 4px; border-radius: 12px; image-rendering: pixelated; }
+/* Aperçu enseignant (plein écran, rien n'est enregistré) */
+.preview-screen { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--background); }
+.preview-bar { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: var(--sun-soft, #fdf1dc); border-bottom: 1px solid var(--border); font-size: 14px; }
+/* « À traiter » (espace enseignant) */
+.todo-box { padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.todo-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45; }
+.todo-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+.todo-name { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
