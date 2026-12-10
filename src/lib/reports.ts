@@ -2,8 +2,10 @@
 import { z } from 'zod';
 import { getSkill } from './skills';
 import type { Step } from './skill-kit';
+import { explainStep } from './explain';
+import { seeded } from './exercises';
 
-export const REPORT_CONTEXTS = ['pathway', 'review', 'placement', 'other'] as const;
+export const REPORT_CONTEXTS = ['pathway', 'review', 'placement', 'explain', 'other'] as const;
 export const REPORT_REASONS = ['wrong-answer', 'unclear', 'display', 'other'] as const;
 export type ReportContext = (typeof REPORT_CONTEXTS)[number];
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -28,10 +30,14 @@ export function reviewIndex(skillId: string, seed: number): number {
   return skill.review < 0 ? n + skill.review : skill.review;
 }
 
-/** L'étape signalée, reconstruite à partir de la notion et de la graine (null si elle n'existe pas). */
-export function reportedStep(skillId: string, seed: number, step: number): Step | null {
+/**
+ * L'étape signalée, reconstruite à partir de la notion et de la graine (null si elle n'existe pas). Pour « Expliquer »,
+ * `step` est l'indice du modèle de question dans le chapitre de la compétence.
+ */
+export function reportedStep(skillId: string, seed: number, step: number, context?: string): Step | null {
   const skill = getSkill(skillId);
   if (!skill) return null;
+  if (context === 'explain') return explainStep(`${skill.chapter}.${step}`, seed, seeded);
   return skill.build(seed).steps[step] ?? null;
 }
 

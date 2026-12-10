@@ -2,10 +2,10 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Check, Copy, Flag, KeyRound, Plus, RotateCcw, UserCheck, UserX } from 'lucide-react';
+import { Building2, Check, Copy, Flag, KeyRound, Plus, RotateCcw, UserCheck, UserX } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { createTeacherAccount, listTeachers, passwordChanged, resetTeacherPassword, setTeacherActive } from '@/lib/admin.functions';
+import { createTeacherAccount, listTeachers, passwordChanged, resetTeacherPassword, setTeacherActive, setTeacherDirector } from '@/lib/admin.functions';
 import { PASSWORD_MIN, passwordOk } from '@/lib/teacher-accounts';
 import { listReports, setReportStatus } from '@/lib/reports.functions';
 import { expectedAnswer, reportedStep } from '@/lib/reports';
@@ -44,7 +44,7 @@ export function ChangePassword({ lang, onDone }: { lang: Lang; onDone: () => voi
 /** Réservé à l'administrateur : créer les comptes enseignants, réinitialiser un mot de passe, désactiver un compte. */
 export function TeacherAccounts({ lang, selfId }: { lang: Lang; selfId: string }) {
   const qc = useQueryClient();
-  const listFn = useServerFn(listTeachers), createFn = useServerFn(createTeacherAccount), resetFn = useServerFn(resetTeacherPassword), activeFn = useServerFn(setTeacherActive);
+  const listFn = useServerFn(listTeachers), createFn = useServerFn(createTeacherAccount), resetFn = useServerFn(resetTeacherPassword), activeFn = useServerFn(setTeacherActive), directorFn = useServerFn(setTeacherDirector);
   const list = useQuery({ queryKey: ['teacher-accounts'], queryFn: () => listFn() });
   const [form, setForm] = useState({ email: '', display_name: '', school_name: '' });
   const [creating, setCreating] = useState(false);
@@ -69,6 +69,11 @@ export function TeacherAccounts({ lang, selfId }: { lang: Lang; selfId: string }
   async function toggle(id: string, active: boolean) {
     setBusy(true); setError('');
     try { await activeFn({ data: { id, active } }); await refresh(); } catch { setError(say(lang, 'Mise à jour impossible.', 'Could not update.', 'تعذر التحديث.', 'No se pudo actualizar.')); }
+    setBusy(false);
+  }
+  async function toggleDirector(id: string, director: boolean) {
+    setBusy(true); setError('');
+    try { await directorFn({ data: { id, director } }); await refresh(); } catch { setError(say(lang, 'Mise à jour impossible.', 'Could not update.', 'تعذر التحديث.', 'No se pudo actualizar.')); }
     setBusy(false);
   }
   const copy = async () => { if (!issued) return; try { await navigator.clipboard.writeText(`${issued.email}\n${issued.password}`); setCopied(true); } catch { /* copie manuelle */ } };
@@ -97,6 +102,7 @@ export function TeacherAccounts({ lang, selfId }: { lang: Lang; selfId: string }
         <span className="block text-xs text-muted-foreground">{t.email} · {t.school_name || '—'} · {!t.active ? say(lang, 'désactivé', 'disabled', 'معطّل', 'desactivada') : t.pending ? say(lang, 'mot de passe provisoire', 'temporary password', 'كلمة مرور مؤقتة', 'contraseña provisional') : t.last_sign_in_at ? `${say(lang, 'dernière connexion', 'last sign-in', 'آخر دخول', 'último acceso')} ${new Date(t.last_sign_in_at).toLocaleDateString(lang)}` : say(lang, 'jamais connecté', 'never signed in', 'لم يدخل بعد', 'nunca conectado')}</span></span>
       <span className="flex shrink-0 gap-1">
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => void reset(t.id, t.email)} aria-label={`${say(lang, 'Nouveau mot de passe provisoire', 'New temporary password', 'كلمة مرور مؤقتة جديدة', 'Nueva contraseña provisional')} · ${t.email}`}><KeyRound /></Button>
+        <Button size="sm" variant={t.director ? 'soft' : 'ghost'} disabled={busy} aria-pressed={t.director} onClick={() => void toggleDirector(t.id, !t.director)} title={say(lang, 'Rôle direction : vue agrégée de l’établissement', 'Leadership role: aggregated school view', 'دور الإدارة', 'Rol de dirección')}><Building2 />{say(lang, 'Direction', 'Leadership', 'الإدارة', 'Dirección')}</Button>
         {t.id !== selfId && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void toggle(t.id, !t.active)} aria-label={`${t.active ? say(lang, 'Désactiver', 'Disable', 'تعطيل', 'Desactivar') : say(lang, 'Réactiver', 'Enable', 'تفعيل', 'Activar')} · ${t.email}`}>{t.active ? <UserX /> : <UserCheck />}</Button>}
       </span>
     </li>)}</ul>}
@@ -105,7 +111,7 @@ export function TeacherAccounts({ lang, selfId }: { lang: Lang; selfId: string }
 
 const CONTEXT_LABEL: Record<string, [string, string, string, string]> = {
   pathway: ['Parcours', 'Pathway', 'مسار', 'Itinerario'], review: ['Mini-contrôle', 'Quick check', 'مراقبة قصيرة', 'Mini control'],
-  placement: ['Test de positionnement', 'Placement test', 'اختبار تحديد المستوى', 'Prueba de nivel'], other: ['Autre', 'Other', 'آخر', 'Otro'],
+  placement: ['Test de positionnement', 'Placement test', 'اختبار تحديد المستوى', 'Prueba de nivel'], explain: ['Expliquer', 'Explain', 'اشرح', 'Explicar'], other: ['Autre', 'Other', 'آخر', 'Otro'],
 };
 
 /** Signalements d'erreurs envoyés depuis les questions (administrateur seulement). */
@@ -135,7 +141,7 @@ export function QuestionReports({ lang }: { lang: Lang }) {
       : list.isError ? <p role="alert" className="mt-4 text-sm text-destructive">{say(lang, 'Liste indisponible.', 'List unavailable.', 'القائمة غير متاحة.', 'Lista no disponible.')}</p>
       : rows.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">{say(lang, 'Aucun signalement.', 'No reports.', 'لا توجد بلاغات.', 'Sin avisos.')}</p>
       : <ul className="mt-4 grid gap-2">{rows.map(r => {
-        const skill = getSkill(r.skill_id), step = reportedStep(r.skill_id, r.seed, r.step);
+        const skill = getSkill(r.skill_id), step = reportedStep(r.skill_id, r.seed, r.step, r.context);
         const show = (r.lang === 'fr' || r.lang === 'en' || r.lang === 'ar' || r.lang === 'es') ? r.lang : 'fr';
         const ctx = CONTEXT_LABEL[r.context] ?? CONTEXT_LABEL['other']!;
         return <li key={r.id} className="admin-row items-start">

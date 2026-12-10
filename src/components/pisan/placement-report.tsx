@@ -9,6 +9,9 @@ import { ArrowLeft, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { classDashboard, teacherOverview } from '@/lib/teacher.functions';
 import { classTests } from '@/lib/placement.functions';
+import { classSurvey } from '@/lib/survey.functions';
+import { pupilActivity, trialsByChapter } from '@/lib/school';
+import { SurveyResults } from './survey';
 import { classChapterAverages, placementRows, placementSummary } from '@/lib/placement';
 import { getCountry } from '@/lib/curriculum';
 import { tracksFor } from '@/lib/programmes';
@@ -44,6 +47,8 @@ export function PlacementReport({ classId }: { classId: string }) {
   const overview = useQuery({ queryKey: ['teacher-overview'], queryFn: () => overviewFn() });
   const details = useQuery({ queryKey: ['teacher-class', classId], queryFn: () => classFn({ data: { id: classId } }) });
   const tests = useQuery({ queryKey: ['class-tests', classId], queryFn: () => testsFn({ data: { classId } }) });
+  const surveyFn = useServerFn(classSurvey);
+  const survey = useQuery({ queryKey: ['class-survey', classId], queryFn: () => surveyFn({ data: { classId } }) });
   if (details.isPending || tests.isPending || overview.isPending) return <main className="mx-auto max-w-3xl p-10"><p className="animate-pulse text-muted-foreground">PiSan…</p></main>;
   if (!details.data || !tests.data) return <main className="mx-auto max-w-3xl p-10"><p role="alert">{t('Bilan indisponible.', 'Report unavailable.', 'التقرير غير متاح.', 'Informe no disponible.')}</p></main>;
   const { classroom, students } = details.data;
@@ -55,6 +60,10 @@ export function PlacementReport({ classId }: { classId: string }) {
   const avgB = testB ? classChapterAverages(results.filter(r => r.test_id === testB.id)) : new Map<FigureKind, number>();
   const chapters = [...new Set([...avgA.keys(), ...avgB.keys()])].map(kind => ({ kind, a: avgA.get(kind) ?? null, b: avgB.get(kind) ?? null }));
   const teacher = overview.data?.teacher;
+  const activity = new Map(students.map(st => [st.id, pupilActivity(st.progress.attempts)]));
+  const validated = [...trialsByChapter(students.map(st => st.progress))].sort((x, y) => y[1] - x[1]);
+  const totals = [...activity.values()].reduce((acc, a) => ({ trials: acc.trials + a.trials, s2: acc.s2 + a.series[2], s3: acc.s3 + a.series[3], s4: acc.s4 + a.series[4] }), { trials: 0, s2: 0, s3: 0, s4: 0 });
+  const usage = sum.minutes;
   const country = getCountry(classroom.country);
   const track = classroom.track ? tracksFor(classroom.country, classroom.grade).find(x => x.id === classroom.track)?.label[lang] : '';
   const day = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString(lang === 'ar' ? 'ar-MA' : lang, { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
@@ -69,7 +78,7 @@ export function PlacementReport({ classId }: { classId: string }) {
     </div>
     <article className="report-sheet">
       <header className="report-head"><BrandMark /><div className="text-end"><p className="report-small-text">{t('Bilan du', 'Report of', 'تقرير', 'Informe del')} {day(new Date().toISOString())}</p></div></header>
-      <h1 className="report-title">{t('Bilan des tests de positionnement', 'Placement test report', 'تقرير اختبارات تحديد المستوى', 'Informe de las pruebas de nivel')}</h1>
+      <h1 className="report-title">{t('Bilan de la classe', 'Class report', 'تقرير القسم', 'Informe de la clase')}</h1>
       <p className="report-sub">{classroom.name} · {country.grades[classroom.grade]?.label[lang]}{track ? ` · ${track}` : ''} · {country.name[lang]}{teacher ? ` · ${teacher.school_name} · ${teacher.display_name}` : ''}</p>
       <p className="report-sub">{t('Test de début', 'Start test', 'اختبار البداية', 'Prueba inicial')} : {day(testA?.created_at)} · {t('Test de fin', 'End test', 'اختبار النهاية', 'Prueba final')} : {testB ? day(testB.created_at) : t('pas encore passé', 'not taken yet', 'لم يُجرَ بعد', 'aún no')}</p>
 
@@ -91,12 +100,27 @@ export function PlacementReport({ classId }: { classId: string }) {
           <tr><th>{t('Les autres', 'The others', 'الآخرون', 'Los demás')}</th><td>{sum.occasional.count}</td><td>{signed(sum.occasional.gain)} pts</td></tr>
         </tbody></table></section>}
 
+      <section className="report-section report-keep"><h2>{t('Travail dans PiSan', 'Work in PiSan', 'العمل في PiSan', 'Trabajo en PiSan')}</h2>
+        <section className="report-kpis">
+          {card(t('Chapitres validés par une épreuve', 'Chapters passed by a test', 'فصول مصادق عليها', 'Capítulos validados'), String(totals.trials), t('toute la classe, 7/8 minimum', 'whole class, 7/8 minimum', 'كل القسم', 'toda la clase'))}
+          {card(t('Séries « En autonomie » réussies', '“On my own” series passed', 'سلاسل « باستقلالية »', 'Series « Autónomo »'), String(totals.s2), '≥ 80 %')}
+          {card(t('Séries « Défi mélangé » réussies', '“Mixed challenge” series passed', 'سلاسل « تحدٍّ مختلط »', 'Series « Reto mixto »'), String(totals.s3), '≥ 80 %')}
+          {card(t('Séries « Expliquer » réussies', '“Explain” series passed', 'سلاسل الشرح', 'Series de explicar'), String(totals.s4), '≥ 80 %')}
+        </section>
+        {validated.length > 0 && <table className="report-table"><thead><tr><th>{t('Chapitre', 'Chapter', 'الفصل', 'Capítulo')}</th><th>{t('Élèves ayant validé l’épreuve', 'Pupils who passed the test', 'التلاميذ', 'Alumnos')}</th></tr></thead>
+          <tbody>{validated.map(([k, n]) => <tr key={k}><th>{CHAPTER_NAMES[k as FigureKind]?.[lang] ?? k}</th><td>{n}/{students.length}</td></tr>)}</tbody></table>}
+        {sum.both <= 1 && usage > 0 && <p>{t(`Temps total passé sur PiSan depuis le test de début : ${hours(usage)}.`, `Total time on PiSan since the start test: ${hours(usage)}.`, `الوقت الإجمالي: ${hours(usage)}.`, `Tiempo total: ${hours(usage)}.`)}</p>}
+      </section>
+
+      {survey.data?.summary && <section className="report-section report-keep"><h2>{t(`Avis des élèves (questionnaire anonyme, ${survey.data.summary.count} réponses)`, `Pupils’ opinion (anonymous survey, ${survey.data.summary.count} answers)`, 'رأي التلاميذ', 'Opinión de los alumnos')}</h2>
+        <SurveyResults lang={lang} summary={survey.data.summary} /></section>}
+
       <section className="report-section report-break"><h2>{t('Résultats par élève', 'Results by pupil', 'النتائج حسب التلميذ', 'Resultados por alumno')}</h2>
-        <table className="report-table"><thead><tr><th>{t('Élève', 'Pupil', 'التلميذ', 'Alumno')}</th><th>{t('Début', 'Start', 'البداية', 'Inicio')}</th><th>{t('Fin', 'End', 'النهاية', 'Final')}</th><th>{t('Progression', 'Progress', 'التقدم', 'Progreso')}</th><th>{t('Temps sur PiSan', 'Time on PiSan', 'الوقت', 'Tiempo')}</th></tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={r.memberId}><th>{pupil(i, r.nickname)}</th><td>{r.a === null ? '—' : `${r.a} %`}</td><td>{r.b === null ? '—' : `${r.b} %`}</td><td>{signed(r.gain)}</td><td>{hours(r.minutes)}</td></tr>)}</tbody></table></section>
+        <table className="report-table"><thead><tr><th>{t('Élève', 'Pupil', 'التلميذ', 'Alumno')}</th><th>{t('Début', 'Start', 'البداية', 'Inicio')}</th><th>{t('Fin', 'End', 'النهاية', 'Final')}</th><th>{t('Progression', 'Progress', 'التقدم', 'Progreso')}</th><th>{t('Temps sur PiSan', 'Time on PiSan', 'الوقت', 'Tiempo')}</th><th>{t('Épreuves', 'Tests', 'اختبارات', 'Pruebas')}</th><th>{t('Séries Auto. / Défi / Expl.', 'Series Own / Mix / Expl.', 'سلاسل', 'Series')}</th></tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={r.memberId}><th>{pupil(i, r.nickname)}</th><td>{r.a === null ? '—' : `${r.a} %`}</td><td>{r.b === null ? '—' : `${r.b} %`}</td><td>{signed(r.gain)}</td><td>{hours(r.minutes)}</td><td>{activity.get(r.memberId)?.trials ?? 0}</td><td>{(a => a ? `${a.series[2]} / ${a.series[3]} / ${a.series[4]}` : '—')(activity.get(r.memberId))}</td></tr>)}</tbody></table></section>
 
       <footer className="report-foot report-keep"><h2>{t('Méthode', 'Method', 'المنهجية', 'Método')}</h2>
-        <p>{t('Les tests A (début) et B (fin) portent sur les mêmes compétences du programme de la classe, deux questions par chapitre ; les questions de B sont équivalentes à celles de A, avec d’autres nombres. Ils sont passés en classe, sans aide ni indice, et corrigés automatiquement par le serveur. La progression est calculée uniquement sur les élèves qui ont passé les deux tests. Le temps sur PiSan est celui des activités faites depuis le test de début.', 'Tests A (start) and B (end) cover the same skills of the class curriculum, two questions per chapter; B’s questions are equivalent to A’s, with other numbers. They are taken in class, without help or hints, and marked automatically by the server. Progress is computed only for pupils who took both tests. Time on PiSan counts activities done since the start test.', 'يغطي الاختباران نفس الكفايات، ويُجريان في القسم بدون مساعدة ويُصححان آليًا.', 'Ambas pruebas cubren las mismas competencias, en clase, sin ayuda y corregidas automáticamente.')}</p></footer>
+        <p>{t('Les tests A (début) et B (fin) portent sur les mêmes compétences du programme de la classe, deux questions par chapitre ; les questions de B sont équivalentes à celles de A, avec d’autres nombres. Ils sont passés en classe, sans aide ni indice, et corrigés automatiquement par le serveur. La progression est calculée uniquement sur les élèves qui ont passé les deux tests. Le temps sur PiSan est celui des activités faites depuis le test de début. Une épreuve de chapitre est validée à 7/8 au moins ; une série est réussie à 80 % au moins. Le questionnaire élève est anonyme : seul l’agrégat est montré, à partir de 3 réponses.', 'Tests A (start) and B (end) cover the same skills of the class curriculum, two questions per chapter; B’s questions are equivalent to A’s, with other numbers. They are taken in class, without help or hints, and marked automatically by the server. Progress is computed only for pupils who took both tests. Time on PiSan counts activities done since the start test. A chapter test is passed at 7/8 or more; a series is passed at 80 % or more. The pupil survey is anonymous: only totals are shown, from 3 answers.', 'يغطي الاختباران نفس الكفايات، ويُجريان في القسم بدون مساعدة ويُصححان آليًا.', 'Ambas pruebas cubren las mismas competencias, en clase, sin ayuda y corregidas automáticamente.')}</p></footer>
     </article>
   </div>;
 }

@@ -12,7 +12,7 @@ async function requireAdmin(userId: string) {
 }
 
 export const reportQuestion = createServerFn({ method: 'POST' }).inputValidator(reportInput).handler(async ({ data }) => {
-  if (!reportedStep(data.skill, data.seed, data.step)) return { ok: false as const, reason: 'unknown' as const };
+  if (!reportedStep(data.skill, data.seed, data.step, data.context)) return { ok: false as const, reason: 'unknown' as const };
   const { allowed } = await import('./rate-limit.server');
   if (!(await allowed('report', 20, 3600))) return { ok: false as const, reason: 'limit' as const };
   const { error } = await (await admin()).from('question_reports').insert({

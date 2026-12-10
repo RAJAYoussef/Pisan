@@ -41,8 +41,8 @@ export function SeriesActivity({ lang, skill, level, engine, onLevel, onBack }: 
   }, [engine, skill.id, level, round]);
   // « Expliquer » : les questions viennent du registre des raisonnements ; elles portent sur la compétence ouverte.
   const items = useMemo(() => drawn?.skills.map((id, i) => {
-    if (level === 4) { const step = explainStep(id, drawn.seeds[i]!, seeded); return step ? { skill, seed: drawn.seeds[i]!, step } : null; }
-    const s = getSkill(id); return s ? { skill: s, seed: drawn.seeds[i]!, step: reviewStep(s, drawn.seeds[i]!) } : null;
+    if (level === 4) { const step = explainStep(id, drawn.seeds[i]!, seeded); return step ? { skill, seed: drawn.seeds[i]!, step, template: Number(id.split('.')[1]) } : null; }
+    const s = getSkill(id); return s ? { skill: s, seed: drawn.seeds[i]!, step: reviewStep(s, drawn.seeds[i]!), template: null } : null;
   }) ?? null, [drawn, level, skill]);
   const show = (l: L) => localizeMath(l[lang], lang);
   const back = <Button variant="ghost" onClick={onBack} className="mb-4">← {say(lang, 'Retour', 'Back', 'رجوع', 'Volver')}</Button>;
@@ -52,7 +52,7 @@ export function SeriesActivity({ lang, skill, level, engine, onLevel, onBack }: 
     {startError ? <div role="alert" className="activity-panel"><p>{say(lang, 'La série n’a pas pu démarrer. Vérifie ta connexion.', 'The series could not start. Check your connection.', 'تعذر بدء السلسلة. تحقق من اتصالك.', 'La serie no pudo empezar. Revisa tu conexión.')}</p><Button className="mt-4" onClick={() => setRound(r => r + 1)}><RefreshCw />{say(lang, 'Réessayer', 'Try again', 'أعد المحاولة', 'Reintentar')}</Button></div>
       : <p className="animate-pulse text-muted-foreground">PiSan…</p>}
   </section>;
-  const list = items as { skill: Skill; seed: number; step: ReturnType<typeof reviewStep> }[];
+  const list = items as { skill: Skill; seed: number; step: ReturnType<typeof reviewStep>; template: number | null }[];
   const current = list[index]!;
   const total = list.length;
   const wrong = errors.filter(i => i === index).length;
@@ -98,7 +98,9 @@ export function SeriesActivity({ lang, skill, level, engine, onLevel, onBack }: 
             ? <div className="mt-4"><Tutor><Rich lang={lang} text={show(current.step.hint)} /></Tutor></div>
             : <p role="status" className="mt-4 text-sm font-semibold text-destructive">{say(lang, 'Pas tout à fait. Relis l’énoncé et réessaie : l’indice viendra à la prochaine erreur.', 'Not quite. Reread and try again: a hint comes after the next mistake.', 'ليس تمامًا. أعد القراءة وحاول؛ سيأتي التلميح بعد الخطأ التالي.', 'Casi. Relee e inténtalo: la pista llega tras el próximo error.')}</p>)}
           {saveError && <p role="alert" className="mt-3 text-destructive">{saveError}</p>}
-          {level !== 4 && <ReportQuestion key={`report-${current.seed}-${index}`} lang={lang} skill={current.skill.id} seed={current.seed} step={reviewIndex(current.skill.id, current.seed)} context="other" />}
+          {current.template !== null
+            ? <ReportQuestion key={`report-${current.seed}-${index}`} lang={lang} skill={current.skill.id} seed={current.seed} step={current.template} context="explain" />
+            : <ReportQuestion key={`report-${current.seed}-${index}`} lang={lang} skill={current.skill.id} seed={current.seed} step={reviewIndex(current.skill.id, current.seed)} context="other" />}
         </>}
     </div>
   </section>;

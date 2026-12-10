@@ -31,7 +31,7 @@ export const classTests = createServerFn({ method: 'POST' }).middleware([require
 
 /** Lancer la version A ou B. B reprend exactement les compétences de A (si A existe), avec d'autres nombres. */
 export const createClassTest = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ classId: z.string().uuid(), form: z.enum(['A', 'B']) }).strict()).handler(async ({ data, context }) => {
-  const owned = await context.supabase.from('classes').select('id, country, grade, track').eq('id', data.classId).eq('teacher_id', context.userId).single();
+  const owned = await context.supabase.from('classes').select('id, country, grade, track').eq('id', data.classId).single();
   if (owned.error || !owned.data) throw new Error('Forbidden');
   const other = await context.supabase.from('class_tests').select('items').eq('class_id', data.classId).eq('form', data.form === 'A' ? 'B' : 'A').maybeSingle();
   const twin = other.data ? asItems(other.data.items) : [];

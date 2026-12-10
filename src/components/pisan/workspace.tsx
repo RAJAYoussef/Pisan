@@ -6,6 +6,7 @@ import { displayClassCode, joinCodeFromSearch } from '@/lib/classroom';
 import { InstallBanner } from './install-app';
 import { supabase } from '@/integrations/supabase/client';
 import { teacherText } from '@/lib/teacher-i18n';
+import { SurveyCard } from './survey';
 import { joinClass, leaveClass, studentAssignments, studentClasses } from '@/lib/teacher.functions';
 import { visibleAssignments, type Assignment } from '@/lib/assignments';
 import { AssignmentRow } from './assignment-row';
@@ -310,6 +311,7 @@ function HomePage({ tests, onTest, assignments, session, token, onChallenge, lan
       <ChevronRight className="h-5 w-5 shrink-0 rtl:rotate-180" aria-hidden />
     </button>}
     {tests.map(t => <PlacementCard key={t.id} lang={lang} test={t} onOpen={() => onTest(t)} />)}
+    {token && <SurveyCard lang={lang} token={token} />}
     {visibleAssignments(assignments, session.progress.attempts).slice(0, 2).map(a => <AssignmentRow key={a.id} lang={lang} assignment={a} attempts={session.progress.attempts} onOpen={() => onNavigate('workshop')} />)}
     <DailyChallenge lang={lang} token={token} onSaved={onChallenge} />
     {left !== null && <p className="mt-6 text-center text-xs text-muted-foreground">{d.plan.left.replace('{n}', String(left))} · <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={onUpgrade}>{say(lang, 'Passer à PiSan Illimité', 'Go PiSan Unlimited', 'انتقل إلى PiSan بلا حدود', 'Pasar a PiSan Ilimitado')}</Button></p>}

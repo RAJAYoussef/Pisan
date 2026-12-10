@@ -9,7 +9,7 @@ import { getSkill } from './skills';
 import { addDays, todayIso, validDueDate } from './assignments';
 
 export const teacherOverview = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
- const [teacher, classes] = await Promise.all([context.supabase.from('teachers').select('id,display_name,school_name').eq('id',context.userId).maybeSingle(), context.supabase.from('classes').select('*').eq('teacher_id',context.userId).order('created_at')]);
+ const [teacher, classes] = await Promise.all([context.supabase.from('teachers').select('id,display_name,school_name').eq('id',context.userId).maybeSingle(), context.supabase.from('classes').select('*').order('created_at')]);
  if (teacher.error || classes.error) throw new Error('Unavailable');
  let partner = false;
  if (teacher.data) {
@@ -22,7 +22,8 @@ export const teacherOverview = createServerFn({ method: 'POST' }).middleware([re
      partner = active.data.active === true;
    }
  }
- return { teacher: teacher.data ? { ...teacher.data, partner } : null, classes: classes.data ?? [] };
+ // La RLS renvoie les classes possédées et celles partagées (co-enseignant) ; seul le propriétaire en change les réglages.
+ return { teacher: teacher.data ? { ...teacher.data, partner } : null, classes: (classes.data ?? []).map(c => ({ ...c, owner: c.teacher_id === context.userId })) };
 });
 export const saveTeacher = createServerFn({ method:'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ display_name:z.string().trim().min(1).max(80), school_name:z.string().trim().min(1).max(120), code:z.string().trim().max(100).optional() })).handler(async ({data,context}) => {
  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
@@ -60,7 +61,7 @@ export const updateClass = createServerFn({method:'POST'}).middleware([requireSu
  * l'ancien code ne marche plus). Propriété de la classe vérifiée avec le client de l'appelant avant tout accès privilégié.
  */
 export const reissueRecoveryCode = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({classId:z.string().uuid(),memberId:z.string().uuid()}).strict()).handler(async ({data,context}) => {
- const owned=await context.supabase.from('classes').select('id').eq('id',data.classId).eq('teacher_id',context.userId).single();
+ const owned=await context.supabase.from('classes').select('id').eq('id',data.classId).single();
  if(owned.error || !owned.data) throw new Error('Forbidden');
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const member=await supabaseAdmin.from('class_members').select('token_hash').eq('class_id',data.classId).eq('id',data.memberId).single();
@@ -75,18 +76,19 @@ export const reissueRecoveryCode = createServerFn({method:'POST'}).middleware([r
 });
 
 export const classDashboard = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({id:z.string().uuid()})).handler(async ({data,context}) => {
- const owned=await context.supabase.from('classes').select('*').eq('id',data.id).eq('teacher_id',context.userId).single();
+ const owned=await context.supabase.from('classes').select('*').eq('id',data.id).single();
  if(owned.error || !owned.data) throw new Error('Forbidden');
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const members=await supabaseAdmin.from('class_members').select('id,token_hash').eq('class_id',data.id);
  if(members.error) throw new Error('Unavailable');
- if(!members.data.length) return { classroom:owned.data, students:[] as ClassStudent[] };
+ const owner=owned.data.teacher_id===context.userId;
+ if(!members.data.length) return { classroom:owned.data, owner, students:[] as ClassStudent[] };
  const sessions=await supabaseAdmin.from('learning_sessions').select('token_hash,profile,progress,last_active_at,dys_default,streak_count,streak_last_day,freezes').in('token_hash',members.data.map(m=>m.token_hash));
  if(sessions.error) throw new Error('Unavailable');
- return {classroom:owned.data, students:members.data.flatMap(m=>{const s=sessions.data.find(s=>s.token_hash===m.token_hash); return s ? [{id:m.id,profile:s.profile,progress:s.progress,last_active_at:s.last_active_at,dys_default:s.dys_default,streak_count:s.streak_count,streak_last_day:s.streak_last_day,freezes:s.freezes} as unknown as ClassStudent] : [];})};
+ return {classroom:owned.data, owner, students:members.data.flatMap(m=>{const s=sessions.data.find(s=>s.token_hash===m.token_hash); return s ? [{id:m.id,profile:s.profile,progress:s.progress,last_active_at:s.last_active_at,dys_default:s.dys_default,streak_count:s.streak_count,streak_last_day:s.streak_last_day,freezes:s.freezes} as unknown as ClassStudent] : [];})};
 });
 export const setStudentDys = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({classId:z.string().uuid(),memberId:z.string().uuid(),enabled:z.boolean()})).handler(async ({data,context}) => {
- const owned=await context.supabase.from('classes').select('id').eq('id',data.classId).eq('teacher_id',context.userId).single();
+ const owned=await context.supabase.from('classes').select('id').eq('id',data.classId).single();
  if(owned.error || !owned.data) throw new Error('Forbidden');
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
  const member=await supabaseAdmin.from('class_members').select('token_hash').eq('class_id',data.classId).eq('id',data.memberId).single();
@@ -107,7 +109,7 @@ export const joinClass = createServerFn({method:'POST'}).inputValidator(z.object
 });
 
 export const removeClassStudent = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(z.object({classId:z.string().uuid(),memberId:z.string().uuid()})).handler(async ({data,context})=>{
- const owned=await context.supabase.from('classes').select('id').eq('id',data.classId).eq('teacher_id',context.userId).single();
+ const owned=await context.supabase.from('classes').select('id').eq('id',data.classId).single();
  if(owned.error || !owned.data) throw new Error('Forbidden');
  const member=await context.supabase.from('class_members').select('id').eq('class_id',data.classId).eq('id',data.memberId).single();
  if(member.error || !member.data) throw new Error('Forbidden');
@@ -148,7 +150,7 @@ export const classAssignments = createServerFn({method:'POST'}).middleware([requ
 const assignmentInput = {classId:z.string().uuid(),title:z.string().trim().min(1).max(80),skillIds:z.array(skillId).min(1).max(60),dueDate:z.string().refine(d=>validDueDate(d),'Invalid date'),kind:z.enum(['skills','review']).default('skills'),level:z.union([z.literal(1),z.literal(2),z.literal(3),z.literal(4)]).default(1),memberIds:z.array(z.string().uuid()).min(1).max(200).nullable().default(null)};
 /** Vérifie que la classe est à l'appelant et que les élèves choisis en font partie ; renvoie la ligne à écrire. */
 async function assignmentRow(supabase: SupabaseClient<Database>, userId: string, data: { classId: string; title: string; skillIds: string[]; dueDate: string; kind: 'skills' | 'review'; level: 1 | 2 | 3 | 4; memberIds: string[] | null }) {
- const owned=await supabase.from('classes').select('id').eq('id',data.classId).eq('teacher_id',userId).single();
+ const owned=await supabase.from('classes').select('id').eq('id',data.classId).single();
  if(owned.error || !owned.data) throw new Error('Forbidden');
  let members: string[] | null = null;
  if(data.memberIds){

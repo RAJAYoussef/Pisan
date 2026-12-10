@@ -8,9 +8,12 @@ vi.mock('@/integrations/supabase/auth-middleware', () => ({ requireSupabaseAuth:
 vi.mock('@/lib/teacher.functions', () => ({
   teacherOverview: async () => ({ teacher: { id: 't', display_name: 'M. Raja', school_name: 'Lycée test', partner: false }, classes: [] }),
   classDashboard: async () => ({ classroom: { id: 'c1', name: '3e B', country: 'fr', grade: 3, track: null, join_code: 'ABCDEF' }, students: [
-    { id: 'm1', profile: { nickname: 'Nora', country: 'fr', grade: 3, lang: 'fr' }, progress: { unlocked: [], attempts: [{ kind: 'workshop', notion: 'algebra', correct: 3, total: 3, date: '2026-12-10T10:00:00Z', minutes: 90 }] }, last_active_at: '', dys_default: null },
+    { id: 'm1', profile: { nickname: 'Nora', country: 'fr', grade: 3, lang: 'fr' }, progress: { unlocked: [], attempts: [{ kind: 'workshop', notion: 'algebra', correct: 3, total: 3, date: '2026-12-10T10:00:00Z', minutes: 90 }, { kind: 'workshop', notion: 'algebra', correct: 8, total: 8, date: '2026-12-10T11:00:00Z', minutes: 10, chapter: 'roots' }, { kind: 'workshop', notion: 'algebra', correct: 5, total: 5, date: '2026-12-10T11:00:00Z', minutes: 5, series: 4 }] }, last_active_at: '', dys_default: null },
     { id: 'm2', profile: { nickname: 'Sami', country: 'fr', grade: 3, lang: 'fr' }, progress: { unlocked: [], attempts: [{ kind: 'workshop', notion: 'algebra', correct: 3, total: 3, date: '2026-12-10T10:00:00Z', minutes: 10 }] }, last_active_at: '', dys_default: null },
   ] }),
+}));
+vi.mock('@/lib/survey.functions', () => ({
+  classSurvey: async () => ({ survey: { id: 's', open: false, created_at: '' }, count: 3, summary: { count: 3, questions: [{ id: 'liked', counts: [0, 1, 1, 1], agree: 67 }], comments: ['Plus de géométrie'] } }),
 }));
 vi.mock('@/lib/placement.functions', () => ({
   classTests: async () => ({
@@ -40,10 +43,14 @@ describe('Bilan imprimable', () => {
   });
   it('shows the key figures, hides nicknames by default and can show them', async () => {
     render(<QueryClientProvider client={new QueryClient()}><PlacementReport classId="c1" /></QueryClientProvider>);
-    expect(await screen.findByText('Bilan des tests de positionnement')).toBeTruthy();
+    expect(await screen.findByText('Bilan de la classe')).toBeTruthy();
     expect(screen.getByText('+38 pts')).toBeTruthy(); // (50 + 25) / 2 arrondi
     expect(screen.getByText('2/2')).toBeTruthy();
     expect(screen.getByText(/Lycée test/)).toBeTruthy();
+    expect(screen.getByText('1/2')).toBeTruthy(); // épreuve « roots » validée par un élève sur deux
+    expect(screen.getByText('0 / 0 / 1')).toBeTruthy(); // une série « Expliquer » réussie
+    expect(await screen.findByText(/Avis des élèves/)).toBeTruthy();
+    expect(screen.getByText('Plus de géométrie')).toBeTruthy();
     expect(screen.queryByText('Nora')).toBeNull();
     expect(screen.getByText('Élève 1')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Afficher les pseudos'));

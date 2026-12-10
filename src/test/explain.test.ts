@@ -9,6 +9,9 @@ const LANGS = ['fr', 'en', 'ar', 'es'] as const;
 const kinds = Object.keys(EXPLAIN) as FigureKind[];
 
 describe('Niveau « Expliquer » : contenus', () => {
+  it('has a 4th question in every chapter (added at the end, so earlier ids stay stable)', () => {
+    for (const k of kinds) expect(EXPLAIN[k]!.length, k).toBeGreaterThanOrEqual(4);
+  });
   it('covers every collège chapter with at least 3 questions', () => {
     for (const k of ['fractions', 'decimals', 'proportion', 'lines', 'symmetry', 'measures', 'data', 'arith', 'polygons', 'stats', 'relatives', 'expressions', 'primes', 'angles', 'surfaces', 'chance', 'pythagoras', 'thales', 'signs', 'sci', 'literal', 'linear', 'powers', 'equations'] as FigureKind[]) {
       expect(EXPLAIN[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
@@ -49,7 +52,7 @@ describe('Niveau « Expliquer » : contenus', () => {
         }
       });
     }
-  });
+  }, 120_000); // 57 chapitres × 4 modèles × 200 tirages : long quand toute la suite tourne en parallèle
   it('« Qui a raison ? » never puts the same sentence in both mouths', () => {
     for (const kind of kinds) EXPLAIN[kind]!.forEach((tpl, n) => {
       for (let seed = 1; seed <= 100; seed++) {

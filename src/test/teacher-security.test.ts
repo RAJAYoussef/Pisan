@@ -12,7 +12,8 @@ describe('Teacher private data authorization',()=>{
  it('denies access to another teacher’s class before privileged reads',async()=>{
   const eq=vi.fn();const chain={select:()=>chain,eq:(key:string,value:string)=>{eq(key,value);return chain;},single:async()=>({data:null,error:{message:'missing'}})};from.mockReturnValue(chain);
   await expect(dashboard({data:{id:'other-class'},context})).rejects.toThrow('Forbidden');
-  expect(eq).toHaveBeenCalledWith('teacher_id','teacher-a');expect(adminFrom).not.toHaveBeenCalled();
+  // La lecture passe par le client de l'appelant : la RLS (propriétaire ou co-enseignant) décide, avant toute lecture privilégiée.
+  expect(from).toHaveBeenCalledWith('classes');expect(eq).toHaveBeenCalledWith('id','other-class');expect(adminFrom).not.toHaveBeenCalled();
  });
  it('denies changing DYS for pupils of another teacher',async()=>{
   const chain={select:()=>chain,eq:()=>chain,single:async()=>({data:null,error:{message:'missing'}})};from.mockReturnValue(chain);
