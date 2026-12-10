@@ -22,7 +22,10 @@ export function twoNames(rng: Rng): [string, string] {
 const q = (s: string, lang: 'fr' | 'en' | 'ar' | 'es') => lang === 'fr' ? `« ${s} »` : lang === 'es' ? `«${s}»` : lang === 'ar' ? `«${s}»` : `“${s}”`;
 
 /** « Qui a raison ? » : réponses « a », « b », « les deux » ou « aucun des deux ». */
-export function whoIsRight(rng: Rng, opts: { context?: L; a: L; b: L; right: 'a' | 'b' | 'both' | 'none'; why: L }): Step {
+export function whoIsRight(rng: Rng, input: { context?: L; a: L; b: L; right: 'a' | 'b' | 'both' | 'none'; why: L }): Step {
+  // Les deux élèves parlent dans un ordre tiré au hasard : la bonne réponse n'est pas toujours la première.
+  const swap = rng() < 0.5;
+  const opts = swap ? { ...input, a: input.b, b: input.a, right: input.right === 'a' ? 'b' as const : input.right === 'b' ? 'a' as const : input.right } : input;
   const [na, nb] = twoNames(rng);
   const line = (lang: 'fr' | 'en' | 'ar' | 'es') => {
     const head = opts.context ? `${opts.context[lang]}\n` : '';

@@ -3,8 +3,10 @@ import type { FigureKind } from './figures';
 import type { Rng, Step } from './skill-kit';
 import type { ExplainTemplate } from './explain-kit';
 import { EXPLAIN_COLLEGE } from './explain-college';
+import { EXPLAIN_LYCEE } from './explain-lycee';
+import { EXPLAIN_TERMINALE } from './explain-terminale';
 
-export const EXPLAIN: Partial<Record<FigureKind, ExplainTemplate[]>> = { ...EXPLAIN_COLLEGE };
+export const EXPLAIN: Partial<Record<FigureKind, ExplainTemplate[]>> = { ...EXPLAIN_COLLEGE, ...EXPLAIN_LYCEE, ...EXPLAIN_TERMINALE };
 export const hasExplain = (kind: FigureKind) => (EXPLAIN[kind]?.length ?? 0) > 0;
 /** Identifiant d'une question : « chapitre.n ». */
 export const explainId = (kind: FigureKind, n: number) => `${kind}.${n}`;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EXPLAIN, explainSeries, explainStep, hasExplain } from '@/lib/explain';
 import { seeded } from '@/lib/exercises';
 import { gradeStep, newTicket, seriesSkills, startSeries, ticketAttempts, ticketSteps } from '@/lib/skill-session';
-import { getSkill, skillState, skillsFor } from '@/lib/skills';
+import { getSkill, SKILLS, skillState, skillsFor } from '@/lib/skills';
 import type { FigureKind } from '@/lib/figures';
 
 const LANGS = ['fr', 'en', 'ar', 'es'] as const;
@@ -13,6 +13,18 @@ describe('Niveau « Expliquer » : contenus', () => {
     for (const k of ['fractions', 'decimals', 'proportion', 'lines', 'symmetry', 'measures', 'data', 'arith', 'polygons', 'stats', 'relatives', 'expressions', 'primes', 'angles', 'surfaces', 'chance', 'pythagoras', 'thales', 'signs', 'sci', 'literal', 'linear', 'powers', 'equations'] as FigureKind[]) {
       expect(EXPLAIN[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
     }
+  });
+  it('covers the 3e / 2nde chapters too', () => {
+    for (const k of ['trigo', 'inscribed', 'vectors', 'affine', 'roots', 'identities', 'inequalities', 'solids', 'systems', 'intervals', 'reference', 'signtable', 'lineeq', 'quartiles', 'events', 'unitcircle'] as FigureKind[]) {
+      expect(EXPLAIN[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('covers the 1re / Terminale chapters too: every chapter of the app has the level', () => {
+    for (const k of ['seq', 'deriv', 'proba', 'quadratic', 'expo', 'scalar', 'trigfn', 'limits', 'ln', 'integral', 'space', 'counting', 'diffeq', 'complex', 'twovar', 'congru', 'structures'] as FigureKind[]) {
+      expect(EXPLAIN[k]?.length ?? 0, k).toBeGreaterThanOrEqual(3);
+    }
+    const chapters = new Set(SKILLS.map(s => s.chapter));
+    for (const k of chapters) expect(hasExplain(k), k).toBe(true);
   });
   it('every question, on 200 draws, is a well-formed choice in four languages', () => {
     for (const kind of kinds) {
