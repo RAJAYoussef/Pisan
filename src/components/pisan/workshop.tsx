@@ -11,6 +11,7 @@ import { AskPi } from './coach';
 import { ConcreteObjects } from './concrete';
 import { ReviewActivity, SkillActivity } from './skills';
 import { SeriesActivity } from './series';
+import { ChapterTrial } from './trial';
 import type { SeriesLevel } from '@/lib/skill-session';
 import { ChapterPath, WorkshopHome, type Tile } from './workshop-home';
 import { RewardsScreen } from './rewards-screen';
@@ -49,12 +50,13 @@ export function Workshop(props: Props) {
   const [adaptiveSkillId, setAdaptiveSkillId] = useState<string | null>(null);
   const [review, setReview] = useState<Skill[] | null>(null);
   const [series, setSeries] = useState<{ skill: Skill; level: SeriesLevel } | null>(null);
+  const [trial, setTrial] = useState<FigureKind | null>(null);
   const [chapter, setChapter] = useState<FigureKind | null>(null);
   const [lastChapter, setLastChapter] = useState<FigureKind | null>(null);
   const [rewards, setRewards] = useState(false);
   const [bars, setBars] = useState(false);
   // Chaque changement d'écran repart du haut de la page.
-  useEffect(() => { if (typeof window !== 'undefined') window.scrollTo(0, 0); }, [chapter, bars, skill, review, series, exercise, highActive, rewards]);
+  useEffect(() => { if (typeof window !== 'undefined') window.scrollTo(0, 0); }, [chapter, bars, skill, review, series, trial, exercise, highActive, rewards]);
   const attempts = (props.progress ?? emptyProgress).attempts;
   // Parcours de compétences en géométrie : quand le programme les contient (ou par niveau, sans programme connu).
   const figures = figuresFor(programme, ids, level);
@@ -70,6 +72,7 @@ export function Workshop(props: Props) {
   }
   const due = dueReviews(attempts);
   if (review) return <ReviewActivity lang={lang} skills={review} engine={props.engine} onBack={() => setReview(null)} />;
+  if (trial) return <ChapterTrial key={trial} lang={lang} kind={trial} engine={props.engine} onBack={() => setTrial(null)} />;
   if (series) return <SeriesActivity key={`${series.skill.id}-${series.level}`} lang={lang} skill={series.skill} level={series.level} engine={props.engine} onBack={() => setSeries(null)} onLevel={level => void openLevel(series.skill, level)} />;
   if (skill) return <SkillActivity key={skill.id} lang={lang} skill={skill} engine={props.engine} attempts={attempts} onBack={() => setSkill(null)} onSeries={level => void openLevel(skill, level)} onAdaptiveSkill={setAdaptiveSkillId} onJournalEvent={event => props.onJournalEvent?.(skill.id, event)} />;
   async function openReview() { setBusy(true); setError(''); try { if (await onStart()) setReview(due); } catch { setError(say(lang, 'Exercice indisponible. Réessaie.', 'Exercise unavailable. Try again.', 'التمرين غير متاح.', 'Ejercicio no disponible.')); } finally { setBusy(false); } }
@@ -81,6 +84,7 @@ export function Workshop(props: Props) {
     catch { setError(say(lang, 'Exercice indisponible. Réessaie.', 'Exercise unavailable. Try again.', 'التمرين غير متاح.', 'Ejercicio no disponible.')); }
     setBusy(false);
   }
+  async function openTrial(kind: FigureKind) { setBusy(true); setError(''); try { if (await onStart()) setTrial(kind); } catch { setError(say(lang, 'Exercice indisponible. Réessaie.', 'Exercise unavailable. Try again.', 'التمرين غير متاح.', 'Ejercicio no disponible.')); } setBusy(false); }
   async function openSkill(next: Skill) { setBusy(true); setError(''); try { if (await onStart()) { setSkill(next); setAdaptiveSkillId(null); } } catch { setError(say(lang, 'Exercice indisponible. Réessaie.', 'Exercise unavailable. Try again.', 'التمرين غير متاح.', 'Ejercicio no disponible.')); } finally { setBusy(false); } }
   if (highActive) return <HighSchool {...props} modes={modes} onBack={() => setHighActive(false)} />;
   if (exercise) return <BarExercise key={exercise.id} {...props} exercise={exercise} onBack={() => setExercise(null)} />;
@@ -90,7 +94,7 @@ export function Workshop(props: Props) {
   if (rewards) return <RewardsScreen lang={lang} kinds={figures} attempts={attempts} streak={props.streak} onBack={() => setRewards(false)} onChapter={k => { setRewards(false); setLastChapter(k); setChapter(k); }} />;
   if (chapter) {
     const problems = problemsFor(chapter);
-    return <><ChapterPath lang={lang} kind={chapter} attempts={attempts} chapterLabel={figureChapterTitle(programme, chapter, lang)} busy={busy} onSkill={next => void openSkill(next)} onBack={() => setChapter(null)}>
+    return <><ChapterPath lang={lang} kind={chapter} attempts={attempts} chapterLabel={figureChapterTitle(programme, chapter, lang)} busy={busy} onSkill={next => void openSkill(next)} onTrial={() => void openTrial(chapter)} onBack={() => setChapter(null)}>
       {problems.length > 0 && <section className="ws-problems" aria-labelledby="ws-problems-title">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div><span className="eyebrow">{say(lang, 'Méthode de Singapour', 'Singapore method', 'طريقة سنغافورة', 'Método de Singapur')}</span><h2 id="ws-problems-title" className="text-lg font-bold">{say(lang, 'Résoudre un problème en barres', 'Solve a bar-model problem', 'حل مسألة بالنماذج الشريطية', 'Resolver un problema con barras')}</h2></div>

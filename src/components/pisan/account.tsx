@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { LegalLinks } from './legal';
 import { InstallCard } from './install-app';
 import { useServerFn } from '@tanstack/react-start';
-import { switchRecovery } from '@/lib/session.functions';
-import { Copy, Eye, EyeOff, KeyRound, LogOut } from 'lucide-react';
+import { deleteMyProfile, switchRecovery } from '@/lib/session.functions';
+import { Copy, Eye, EyeOff, KeyRound, LogOut, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Lang } from '@/lib/i18n';
 import { say } from '@/lib/pisan';
@@ -53,6 +53,7 @@ export function AccountSection({ lang, token, onLogout, onKeyChange }: { lang: L
           <div className="mt-3 flex flex-wrap gap-2"><Button variant="destructive" onClick={onLogout}><LogOut />{say(lang, 'Se déconnecter', 'Log out', 'خروج', 'Cerrar sesión')}</Button><Button variant="ghost" onClick={() => setConfirm(false)}>{say(lang, 'Annuler', 'Cancel', 'إلغاء', 'Cancelar')}</Button></div>
         </div>}
     </div>
+    <DeleteProfile lang={lang} token={token} onDeleted={onLogout} />
     <div className="mt-4"><InstallCard lang={lang} /></div>
     <div className="mt-4"><LegalLinks lang={lang} /></div>
   </section>;
@@ -78,5 +79,30 @@ export function ResumeProfile({ lang, onResume }: { lang: Lang; onResume: (token
     <input id="resume-code" dir="ltr" className="form-input font-mono" autoComplete="off" spellCheck={false} placeholder="XXXX-XXXX-XXXX" value={value} onChange={e => { setValue(e.target.value); setError(''); }} onKeyDown={e => { if (e.key === 'Enter') void submit(); }} />
     <div className="mt-3 flex flex-wrap gap-2"><Button disabled={busy || !value.trim()} onClick={() => void submit()}>{say(lang, 'Reprendre mon profil', 'Resume my profile', 'استرجاع ملفي', 'Recuperar mi perfil')}</Button><Button variant="ghost" onClick={() => setOpen(false)}>{say(lang, 'Annuler', 'Cancel', 'إلغاء', 'Cancelar')}</Button></div>
     {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+  </div>;
+}
+
+/** Supprimer définitivement son profil (progrès, classes, résultats), avec une double confirmation. */
+export function DeleteProfile({ lang, token, onDeleted }: { lang: Lang; token: string; onDeleted: () => void }) {
+  const remove = useServerFn(deleteMyProfile);
+  const [open, setOpen] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function confirm() {
+    setBusy(true); setError('');
+    try { await remove({ data: { token, confirm: 'SUPPRIMER' } }); onDeleted(); }
+    catch { setError(say(lang, 'Suppression impossible pour l’instant. Réessaie plus tard.', 'Could not delete right now. Try again later.', 'تعذر الحذف الآن. حاول لاحقًا.', 'No se pudo eliminar ahora. Inténtalo más tarde.')); setBusy(false); }
+  }
+  return <div className="mt-4 border-t border-border pt-4">
+    {!open
+      ? <Button variant="ghost" className="text-destructive" onClick={() => setOpen(true)}><Trash2 />{say(lang, 'Supprimer mon profil', 'Delete my profile', 'حذف ملفي', 'Eliminar mi perfil')}</Button>
+      : <div role="alertdialog" aria-labelledby="delete-title" className="account-confirm">
+        <p id="delete-title" className="font-bold text-destructive">{say(lang, 'Supprimer définitivement ton profil ?', 'Delete your profile for good?', 'حذف ملفك نهائيًا؟', '¿Eliminar tu perfil definitivamente?')}</p>
+        <p className="mt-1 text-sm">{say(lang, 'Tes progrès, tes séries, ta place dans tes classes et tes résultats aux tests seront effacés pour toujours, sur tous tes appareils. Ton code de reprise ne marchera plus.', 'Your progress, streaks, class memberships and test results will be erased for good, on all your devices. Your recovery code will stop working.', 'سيتم محو تقدمك وأقسامك ونتائجك نهائيًا على جميع أجهزتك.', 'Tu progreso, tus clases y tus resultados se borrarán para siempre en todos tus dispositivos.')}</p>
+        <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" checked={sure} onChange={e => setSure(e.target.checked)} className="mt-1" />{say(lang, 'J’ai compris : rien ne pourra être récupéré.', 'I understand: nothing can be recovered.', 'فهمت: لا يمكن استرجاع أي شيء.', 'Entendido: no se podrá recuperar nada.')}</label>
+        {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+        <div className="mt-3 flex flex-wrap gap-2"><Button variant="destructive" disabled={!sure || busy} onClick={() => void confirm()}><Trash2 />{say(lang, 'Supprimer définitivement', 'Delete for good', 'حذف نهائي', 'Eliminar definitivamente')}</Button><Button variant="ghost" onClick={() => { setOpen(false); setSure(false); }}>{say(lang, 'Annuler', 'Cancel', 'إلغاء', 'Cancelar')}</Button></div>
+      </div>}
   </div>;
 }

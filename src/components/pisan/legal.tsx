@@ -67,7 +67,7 @@ export function PrivacyPage() {
     <p>Destinataires : l’enseignant de la classe (progression de ses élèves), l’administrateur de PiSan (maintenance, signalements) et les sous-traitants techniques cités ci-dessus.</p>
 
     <h2 id="duree">9. Durée de conservation</h2>
-    <p>Les données sont conservées tant que le profil ou le compte est utilisé, puis supprimées selon la règle suivante : <V v={LEGAL.retention} />. La suppression est aujourd’hui faite à la demande, par l’administrateur.</p>
+    <p>Les données sont conservées tant que le profil ou le compte est utilisé, puis supprimées selon la règle suivante : <V v={LEGAL.retention} />. L’élève peut <strong>supprimer lui-même son profil</strong> à tout moment, dans « Mon profil » : ses progrès, ses classes et ses résultats sont alors effacés immédiatement et définitivement. Un enseignant peut demander la suppression de son compte à l’administrateur.</p>
 
     <h2 id="droits">10. Vos droits</h2>
     <p>Conformément au Règlement général sur la protection des données (RGPD) et, au Maroc, à la loi n° 09-08 relative à la protection des personnes physiques à l’égard du traitement des données à caractère personnel, l’élève (ou ses représentants légaux) et l’enseignant disposent d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition. Pour l’exercer, écrivez à <V v={LEGAL.contact} /> en indiquant la classe et le pseudonyme (ou faites la demande auprès de l’enseignant, qui la transmettra).</p>
@@ -106,7 +106,7 @@ export function FamilyNote() {
       <li>Seules sont enregistrées les informations utiles à l’apprentissage : pseudonyme, niveau, langue, résultats et progression.</li>
       <li>Elles sont visibles uniquement par l’enseignant de la classe et ne servent <strong>ni à la publicité, ni à la revente</strong>.</li>
       <li>L’assistant « Coach Pi », s’il est activé, ne conserve pas les conversations ; il est désactivé pendant les tests.</li>
-      <li>Vous pouvez à tout moment demander l’accès à ces données ou leur suppression (RGPD ; loi marocaine n° 09-08) : <V v={LEGAL.contact} />.</li>
+      <li>Votre enfant peut supprimer lui-même son profil à tout moment (« Mon profil », puis « Supprimer mon profil ») : tout est effacé immédiatement. Vous pouvez aussi demander l’accès à ces données ou leur suppression (RGPD ; loi marocaine n° 09-08) : <V v={LEGAL.contact} />.</li>
     </ul>
     <p>Le détail figure dans la politique de confidentialité : <strong>{origin}/confidentialite</strong>.</p>
 

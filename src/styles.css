@@ -1254,3 +1254,12 @@ html { scroll-padding-top: 5rem; }
 .todo-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45; }
 .todo-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
 .todo-name { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+/* « Pourquoi ? » après une réponse */
+.why-box { margin-top: 12px; }
+.why-panel { margin-top: 6px; padding: 12px 14px; border-radius: 12px; background: var(--muted); font-size: 15px; line-height: 1.5; }
+/* Épreuve de fin de chapitre */
+.trial-card { display: flex; align-items: flex-start; gap: 14px; margin: 18px 0; padding: 16px; border: 2px solid var(--sun, #f2b84b); border-radius: 18px; background: var(--card); }
+.trial-card-locked { border-style: dashed; border-color: var(--border); opacity: .85; }
+.trial-card-passed { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 7%, var(--card)); }
+.trial-icon { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 999px; background: var(--muted); color: var(--primary-deep, var(--primary)); }
+.trial-icon svg { width: 24px; height: 24px; }

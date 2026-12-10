@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { isNotionId, type NotionId } from './curriculum';
 import { consolidationOk, gradeExam, profileProgramme, replayDiagnostic } from './grading';
 import { signingSecrets } from './signing-secrets';
-import { advance, newTicket, startSeries, readTicket, signTicket, ticketAttempts, ticketSteps, type StepAnswer } from './skill-session';
+import { advance, newTicket, startSeries, startTrial, trialUnlocked, readTicket, signTicket, ticketAttempts, ticketSteps, type StepAnswer } from './skill-session';
 import { getSkill } from './skills';
 import { hashToken, recordAttempt } from './session.functions';
 import type { LearningSession } from './pisan';
@@ -62,10 +62,18 @@ export const submitConsolidation = createServerFn({ method: 'POST' })
 
 /** Début d'un parcours (une compétence) ou d'un mini-contrôle (plusieurs) : le serveur tire l'énoncé et signe un jeton. */
 export const startSkillSession = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ token: credential, kind: z.enum(['skill', 'review', 'series']), skills: z.array(skillId).min(1).max(4), level: z.union([z.literal(2), z.literal(3)]).optional() }).strict())
+  .inputValidator(z.object({ token: credential, kind: z.enum(['skill', 'review', 'series', 'chapter']), skills: z.array(skillId).min(1).max(4), level: z.union([z.literal(2), z.literal(3)]).optional() }).strict())
   .handler(async ({ data }) => {
     if (data.kind !== 'review' && data.skills.length !== 1) throw new Error('Une seule compétence.');
-    const { hash } = await loadSession(data.token);
+    const { hash, session } = await loadSession(data.token);
+    // Épreuve de chapitre : une compétence du chapitre suffit à le désigner ; ouverte seulement si assez de compétences sont acquises.
+    if (data.kind === 'chapter') {
+      const chapter = getSkill(data.skills[0]!)?.chapter;
+      if (!chapter || !trialUnlocked(session.progress.attempts, chapter)) throw new Error('Épreuve pas encore ouverte.');
+      const trial = startTrial(hash, chapter);
+      if (!trial) throw new Error('Compétence inconnue.');
+      return { seeds: trial.seeds, skills: trial.skills, ticket: await signTicket(trial, secret()) };
+    }
     // Série : le serveur tire lui-même les questions (et celles des autres compétences au niveau 3).
     const ticket = data.kind === 'series' ? startSeries(hash, data.skills[0]!, data.level ?? 2) : newTicket(hash, data.kind, data.skills);
     if (!ticket) throw new Error('Compétence inconnue.');
@@ -95,7 +103,13 @@ export const checkSkillStep = createServerFn({ method: 'POST' })
     const next = t && steps && advance(t, steps, data.answer);
     if (!t || !steps || !next) throw new Error('Activité expirée : recommence-la.');
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const run = await supabaseAdmin.rpc('pisan_skill_check', { p_hash: hash, p_ref: t.ref, p_step: t.step, p_ok: next.ok, p_total: steps.length });
+    // Épreuve : une réponse fausse est d'abord retenue comme erreur, puis l'étape avance (une seule réponse par question).
+    if (t.kind === 'chapter' && !next.ok) {
+      const miss = await supabaseAdmin.rpc('pisan_skill_check', { p_hash: hash, p_ref: t.ref, p_step: t.step, p_ok: false, p_total: steps.length });
+      const missed = miss.data as { stale: boolean } | null;
+      if (miss.error || !missed || missed.stale) throw new Error('Activité expirée : recommence-la.');
+    }
+    const run = await supabaseAdmin.rpc('pisan_skill_check', { p_hash: hash, p_ref: t.ref, p_step: t.step, p_ok: next.ok || t.kind === 'chapter', p_total: steps.length });
     const state = run.data as { stale: boolean; step?: number; missed?: number[] } | null;
     if (run.error || !state) throw new Error('Correction indisponible. Réessaie dans un instant.');
     if (state.stale) throw new Error('Activité expirée : recommence-la.');

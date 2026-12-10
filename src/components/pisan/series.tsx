@@ -12,6 +12,7 @@ import type { SeriesLevel, SkillEngine, StepAnswer } from '@/lib/skill-session';
 import { CHAPTER_NAMES } from './chapter-names';
 import { Rich } from './math-text';
 import { ReportQuestion } from './report-question';
+import { WhyPanel } from './why';
 import { Speaker, Tutor } from './shared';
 import { Celebration } from './skill-intro';
 import { StepView } from './skills';
@@ -85,6 +86,7 @@ export function SeriesActivity({ lang, skill, level, engine, onLevel, onBack }: 
           <p className="mb-3 text-sm font-semibold text-muted-foreground">{say(lang, 'Question', 'Question', 'سؤال', 'Pregunta')} {index + 1} / {total}</p>
           <div className="mb-5 flex items-start justify-between gap-4"><p className="text-lg font-semibold leading-snug"><Rich lang={lang} text={show(current.step.prompt)} /></p><Speaker text={spoken(show(current.step.prompt), lang)} lang={lang} /></div>
           <StepView key={`${drawn!.seeds.join('-')}-${index}`} lang={lang} step={current.step} solved={solved} onAnswer={answer} />
+          {solved && <WhyPanel key={`why-${index}`} lang={lang} step={current.step} skillId={current.skill.id} missed={errors.includes(index)} />}
           {solved && <Button className="mt-5 w-full" disabled={busy} onClick={() => void next()}>{index + 1 < total ? say(lang, 'Question suivante', 'Next question', 'السؤال التالي', 'Siguiente pregunta') : say(lang, 'Terminer', 'Finish', 'إنهاء', 'Terminar')}<ArrowRight /></Button>}
           {!solved && wrong > 0 && (wrong >= hintAfter
             ? <div className="mt-4"><Tutor><Rich lang={lang} text={show(current.step.hint)} /></Tutor></div>

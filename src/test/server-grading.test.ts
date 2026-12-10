@@ -30,7 +30,7 @@ vi.mock('@/integrations/supabase/client.server', () => {
 });
 
 import { consolidationOk, gradeExam, profileProgramme, replayDiagnostic } from '@/lib/grading';
-import { advance, gradeStep, newTicket, seriesSkills, readTicket, signTicket, ticketAttempts, ticketSteps, type StepAnswer } from '@/lib/skill-session';
+import { advance, gradeStep, newTicket, seriesSkills, trialPassed, readTicket, signTicket, ticketAttempts, ticketSteps, type StepAnswer } from '@/lib/skill-session';
 import { getSkill, reviewStep, SKILLS, skillsFor, skillState, type Step } from '@/lib/skills';
 import { getNotion } from '@/lib/curriculum';
 import { diagnosticPath, nextIndex, pickQuestion, startIndex, type DiagAnswer } from '@/lib/diagnostic';
@@ -240,5 +240,34 @@ describe('Séries d’entraînement (niveaux 2 et 3)', () => {
   it('a series needs exactly one known skill', async () => {
     await expect(call(fns.startSkillSession, { token: TOKEN, kind: 'series', skills: [target.id, target.id], level: 2 })).rejects.toThrow();
     await expect(call(fns.startSkillSession, { token: TOKEN, kind: 'series', skills: [target.id], level: 4 })).rejects.toThrow();
+  });
+});
+
+describe('Épreuve de fin de chapitre', () => {
+  const chapter = 'vectors' as const;
+  const skills = skillsFor(chapter);
+  const master = (n: number) => skills.slice(0, n).map(s => ({ kind: 'workshop', notion: 'vectors', skill: s.id, correct: 4, total: 4, date: '2026-12-01T10:00:00Z', minutes: 5 }));
+  it('stays closed until 60 % of the chapter is mastered', async () => {
+    db.row.progress.attempts = master(Math.ceil(skills.length * 0.6) - 1);
+    await expect(call(fns.startSkillSession, { token: TOKEN, kind: 'chapter', skills: [skills[0]!.id] })).rejects.toThrow(/pas encore ouverte/);
+  });
+  it('8 questions from the chapter, one answer each, recorded once; 7/8 validates', async () => {
+    db.row.progress.attempts = master(skills.length);
+    const start = await call<{ seeds: number[]; skills: string[]; ticket: string }>(fns.startSkillSession, { token: TOKEN, kind: 'chapter', skills: [skills[0]!.id] });
+    expect(start.skills).toHaveLength(8);
+    expect(start.skills.every(id => skills.some(s => s.id === id))).toBe(true);
+    expect(new Set(start.skills).size).toBe(Math.min(8, skills.length)); // chaque compétence au moins une fois si possible
+    const steps = start.skills.map((id, i) => reviewStep(getSkill(id)!, start.seeds[i]!));
+    let ticket = start.ticket;
+    for (const [i, step] of steps.entries()) {
+      const r = await call<{ ok: boolean; ticket: string }>(fns.checkSkillStep, { token: TOKEN, ticket, answer: i === 2 ? wrongAnswer(step) : rightAnswer(step) });
+      expect(r.ok).toBe(i !== 2); // une réponse fausse fait quand même passer à la question suivante
+      ticket = r.ticket;
+    }
+    await call(fns.finishSkillSession, { token: TOKEN, ticket });
+    await call(fns.finishSkillSession, { token: TOKEN, ticket });
+    expect(db.recorded).toEqual([expect.objectContaining({ kind: 'workshop', chapter, correct: 7, total: 8 })]);
+    expect(trialPassed(db.recorded as never, chapter)).toBe(true);
+    expect((db.recorded[0] as { skill?: string }).skill).toBeUndefined(); // ne touche pas l'acquisition des compétences
   });
 });

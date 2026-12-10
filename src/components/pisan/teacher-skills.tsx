@@ -13,6 +13,7 @@ import { say } from '@/lib/pisan';
 import { classKinds } from '@/lib/placement';
 import { skillsFor, skillStatus, type SkillStatus } from '@/lib/skills';
 import { CHAPTER_NAMES } from './chapter-names';
+import { trialPassed } from '@/lib/skill-session';
 
 /** Les chapitres à parcours du programme de la classe (voir src/lib/placement.ts). */
 export const classSkillKinds = classKinds;
@@ -42,7 +43,7 @@ export function ClassSkills({ lang, students, kinds }: { lang: Lang; students: C
       const skills = skillsFor(kind);
       const touched = students.some(st => skills.some(sk => skillStatus(st.progress.attempts, sk.id) !== 'todo'));
       return <details key={kind} className="teacher-skills" open={touched}>
-        <summary className="cursor-pointer py-2 font-bold">{CHAPTER_NAMES[kind][lang]}</summary>
+        <summary className="cursor-pointer py-2 font-bold">{CHAPTER_NAMES[kind][lang]} <span className="ms-2 text-xs font-normal text-muted-foreground">{say(lang, 'Épreuve validée', 'Challenge passed', 'اختبار ناجح', 'Prueba superada')} : {students.filter(st => trialPassed(st.progress.attempts, kind)).length}/{students.length}</span></summary>
         <div className="max-w-full overflow-x-auto"><table className="teacher-grid">
           <thead><tr><th>{say(lang, 'Élève', 'Student', 'التلميذ', 'Alumno')}</th>{skills.map(sk => <th key={sk.id}>{sk.title[lang]}</th>)}</tr></thead>
           <tbody>{students.map(st => <tr key={st.id}><th>{st.profile.nickname}</th>{skills.map(sk => <Cell key={sk.id} lang={lang} status={skillStatus(st.progress.attempts, sk.id)} />)}</tr>)}</tbody>

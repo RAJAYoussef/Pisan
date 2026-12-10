@@ -204,3 +204,17 @@ export const switchRecovery = createServerFn({ method: 'POST' })
     if (done.error || done.data !== true) throw new Error('Changement impossible.');
     return { ok: true };
   });
+
+/**
+ * Supprimer son profil (droit à l'effacement) : l'élève prouve qu'il a la clé ; le serveur efface en une transaction
+ * la session, ses appartenances aux classes (et ses résultats de tests), ses parcours en cours et son journal.
+ * La phrase de confirmation évite un appel accidentel.
+ */
+export const deleteMyProfile = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ token: credential, confirm: z.literal('SUPPRIMER') }).strict())
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const done = await supabaseAdmin.rpc('delete_pisan_session', { p_hash: await hashToken(data.token) });
+    if (done.error) throw new Error('Suppression impossible pour l’instant.');
+    return { deleted: done.data === true };
+  });

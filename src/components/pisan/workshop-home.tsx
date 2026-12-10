@@ -1,4 +1,5 @@
 // Accueil de l'atelier : un « prochain pas », une grille compacte de chapitres, puis le parcours d'un chapitre.
+import { TrialCard } from './trial';
 import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronRight, Flame, RotateCcw, Star, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -200,7 +201,7 @@ const STATUS_TEXT: Record<SkillStatus, (lang: Lang) => string> = {
 };
 
 /** Le parcours d'un chapitre : les compétences dans l'ordre, la prochaine mise en avant. */
-export function ChapterPath({ lang, kind, attempts, chapterLabel, busy, onSkill, onBack, children }: { lang: Lang; kind: FigureKind; attempts: Attempt[]; chapterLabel: string | null; busy: boolean; onSkill: (s: Skill) => void; onBack: () => void; /** Après les parcours : les problèmes en barres du chapitre. */ children?: ReactNode }) {
+export function ChapterPath({ lang, kind, attempts, chapterLabel, busy, onSkill, onBack, onTrial, children }: { lang: Lang; kind: FigureKind; attempts: Attempt[]; chapterLabel: string | null; busy: boolean; onSkill: (s: Skill) => void; onBack: () => void; /** Ouvre l'épreuve de fin de chapitre. */ onTrial?: (() => void) | undefined; /** Après les parcours : les problèmes en barres du chapitre. */ children?: ReactNode }) {
   const skills = skillsFor(kind);
   const statuses = skills.map(s => skillStatus(attempts, s.id));
   const current = statuses.findIndex(s => s === 'review') >= 0 ? statuses.findIndex(s => s === 'review') : statuses.findIndex(s => s !== 'mastered');
@@ -229,6 +230,7 @@ export function ChapterPath({ lang, kind, attempts, chapterLabel, busy, onSkill,
         </button>
       </li>;
     })}</ol>
+    {onTrial && <TrialCard lang={lang} kind={kind} attempts={attempts} busy={busy} onStart={onTrial} />}
     {children}
   </section>;
 }

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, Check, CheckCircle2, Delete, RefreshCw, RotateCcw } from 'lucide-react';
 import { ReportQuestion } from './report-question';
+import { WhyPanel } from './why';
 import { reviewIndex } from '@/lib/reports';
 import { Button } from '@/components/ui/button';
 import { INSCRIBED_SPAN, type FigureKind, type InscribedProblem, type ThalesProblem } from '@/lib/figures';
@@ -195,6 +196,7 @@ export function SkillActivity({ lang, skill, engine, onBack, attempts, onFractio
               </div>}
             </section>;
           })}
+          {solved && <WhyPanel key={`why-${seed}-${index}`} lang={lang} step={step} skillId={skill.id} missed={missed.includes(index)} />}
           {solved && <Button className="mt-5 w-full" disabled={busy || pendingVerification} onClick={() => void next()}>{index + 1 < total ? say(lang, 'Étape suivante', 'Next step', 'المرحلة التالية', 'Paso siguiente') : say(lang, 'Terminer', 'Finish', 'إنهاء', 'Terminar')}<ArrowRight /></Button>}
           {hint && !solved && <div className="mt-4"><Tutor><Rich lang={lang} text={hint} /></Tutor></div>}
           {saveError && <p role="alert" className="mt-3 text-destructive">{saveError}</p>}
@@ -265,6 +267,7 @@ export function ReviewActivity({ lang, skills, engine, onBack }: { lang: Lang; s
           <p className="mb-2 text-xs font-bold text-primary-deep">{CHAPTER_NAMES[skill.chapter][lang]} · {skill.title[lang]}</p>
           <div className="mb-5 flex items-start justify-between gap-4"><p className="text-lg font-semibold leading-snug"><Rich lang={lang} text={show(step.prompt)} /></p><Speaker text={spoken(show(step.prompt), lang)} lang={lang} /></div>
           <StepView key={`${seeds.join('-')}-${index}`} lang={lang} step={step} solved={solved} onAnswer={answer} />
+          {solved && <WhyPanel key={`why-${index}`} lang={lang} step={step} skillId={skill.id} missed={missed.includes(index)} />}
           {solved && <Button className="mt-5 w-full" disabled={busy} onClick={() => void next()}>{index + 1 < steps.length ? say(lang, 'Question suivante', 'Next question', 'السؤال التالي', 'Siguiente pregunta') : say(lang, 'Terminer', 'Finish', 'إنهاء', 'Terminar')}<ArrowRight /></Button>}
           {hint && !solved && <div className="mt-4"><Tutor><Rich lang={lang} text={hint} /></Tutor></div>}
           {saveError && <p role="alert" className="mt-3 text-destructive">{saveError}</p>}

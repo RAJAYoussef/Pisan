@@ -3,8 +3,8 @@
 // l'étape avec le même générateur que l'appli et renvoie un nouveau jeton (étape suivante, erreurs retenues).
 // Le résultat n'est enregistré qu'à la fin, avec le dernier jeton : on ne peut ni inventer un score ni effacer une erreur.
 // Pur (Web Crypto) : utilisé par src/lib/grading.functions.ts et par les tests.
-import { INSCRIBED_SPAN } from './figures';
-import { chipsOk, getSkill, numberOk, reviewStep, sentenceOk, skillNotion, skillsFor, type Skill, type Step } from './skills';
+import { INSCRIBED_SPAN, type FigureKind } from './figures';
+import { chipsOk, getSkill, numberOk, reviewStep, sentenceOk, skillNotion, skillsFor, skillStatus, type Skill, type Step } from './skills';
 import type { Attempt } from './pisan';
 
 export type StepAnswer =
@@ -60,7 +60,9 @@ export type Ticket = {
   v: 1;
   /** Début du hash de la session : le jeton ne sert qu'à cet élève. */
   h: string;
-  kind: 'skill' | 'review' | 'series';
+  kind: 'skill' | 'review' | 'series' | 'chapter';
+  /** Épreuve de fin de chapitre : le chapitre validé. */
+  chapter?: FigureKind;
   /** Série d'entraînement : niveau 2 (en autonomie) ou 3 (défi mélangé), et la compétence travaillée. */
   series?: { level: SeriesLevel; skill: string };
   skills: string[];
@@ -123,7 +125,7 @@ export async function readTicket(token: string, secret: string | string[], hash:
 export function ticketSteps(t: Pick<Ticket, 'kind' | 'skills' | 'seeds'>): Step[] | null {
   const skills = t.skills.map(getSkill);
   if (skills.some(s => !s) || !skills.length || skills.length !== t.seeds.length) return null;
-  if (t.kind === 'series' && skills.length > 6) return null;
+  if ((t.kind === 'series' && skills.length > 6) || (t.kind === 'chapter' && skills.length > TRIAL_LENGTH)) return null;
   return t.kind === 'skill' ? skills[0]!.build(t.seeds[0]!).steps : skills.map((s, i) => reviewStep(s!, t.seeds[i]!));
 }
 
@@ -139,6 +141,8 @@ export function advance(t: Ticket, steps: Step[], answer: StepAnswer): { ok: boo
   if (!step) return null;
   const ok = gradeStep(step, answer);
   if (ok) return { ok, ticket: { ...t, step: t.step + 1 } };
+  // Épreuve : une seule réponse par question ; l'erreur est retenue et on passe à la suivante.
+  if (t.kind === 'chapter') return { ok, ticket: { ...t, step: t.step + 1, missed: t.missed.includes(t.step) ? t.missed : [...t.missed, t.step] } };
   return { ok, ticket: { ...t, missed: t.missed.includes(t.step) ? t.missed : [...t.missed, t.step] } };
 }
 
@@ -146,6 +150,11 @@ export function advance(t: Ticket, steps: Step[], answer: StepAnswer): { ok: boo
 export function ticketAttempts(t: Ticket, steps: Step[], date = new Date().toISOString()): Attempt[] | null {
   if (t.step !== steps.length) return null;
   const skills = t.skills.map(id => getSkill(id)!);
+  if (t.kind === 'chapter') {
+    const first = skills[0];
+    if (!t.chapter || !first) return null;
+    return [{ kind: 'workshop', notion: skillNotion(first), chapter: t.chapter, correct: steps.length - t.missed.length, total: steps.length, date, minutes: Math.min(20, steps.length * 2), ref: t.ref }];
+  }
   if (t.kind === 'series') {
     const skill = t.series && getSkill(t.series.skill);
     if (!skill) return null;
@@ -173,7 +182,8 @@ export type SkillEngine = {
 export function localEngine({ secret, hash, rand = Math.random, onRecord }: { secret: string; hash: string; rand?: () => number; onRecord?: (a: Attempt[]) => void }): SkillEngine {
   return {
     start: async (kind, skills, level) => {
-      const t = kind === 'series' ? startSeries(hash, skills[0]!, level ?? 2, rand) : newTicket(hash, kind, skills, rand);
+      const chapterOf = kind === 'chapter' ? getSkill(skills[0] ?? '')?.chapter : undefined;
+      const t = kind === 'series' ? startSeries(hash, skills[0]!, level ?? 2, rand) : kind === 'chapter' ? (chapterOf ? startTrial(hash, chapterOf, rand) : null) : newTicket(hash, kind, skills, rand);
       if (!t) throw new Error('Compétence inconnue');
       return { seeds: t.seeds, ticket: await signTicket(t, secret), skills: t.skills };
     },
@@ -193,6 +203,35 @@ export function localEngine({ secret, hash, rand = Math.random, onRecord }: { se
       return { attempts };
     },
   };
+}
+
+// ───────────── Épreuve de fin de chapitre ─────────────
+// 8 questions tirées de toutes les compétences du chapitre, une seule réponse par question (pas d'indice),
+// validée à 7 sur 8. Ouverte quand au moins 60 % des compétences du chapitre sont acquises.
+export const TRIAL_LENGTH = 8;
+export const TRIAL_PASS = 7;
+export const TRIAL_UNLOCK = 0.6;
+/** L'épreuve est-elle ouverte (assez de compétences acquises) ? */
+export function trialUnlocked(attempts: Parameters<typeof skillStatus>[0], kind: FigureKind): boolean {
+  const skills = skillsFor(kind);
+  return skills.length > 0 && skills.filter(s => skillStatus(attempts, s.id) === 'mastered').length >= Math.ceil(skills.length * TRIAL_UNLOCK);
+}
+/** L'épreuve a-t-elle été réussie (au moins une fois) ? */
+export const trialPassed = (attempts: { chapter?: string | undefined; correct: number; total: number }[], kind: FigureKind) => attempts.some(a => a.chapter === kind && a.correct >= TRIAL_PASS);
+/** Les compétences des 8 questions : chaque compétence au moins une fois si possible, puis au hasard ; ordre mélangé. */
+export function trialSkills(kind: FigureKind, rand: () => number = Math.random): string[] {
+  const ids = skillsFor(kind).map(s => s.id);
+  if (!ids.length) return [];
+  const pool = [...ids];
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j]!, pool[i]!]; }
+  const list = pool.slice(0, TRIAL_LENGTH);
+  while (list.length < TRIAL_LENGTH) list.push(ids[Math.floor(rand() * ids.length)]!);
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [list[i], list[j]] = [list[j]!, list[i]!]; }
+  return list;
+}
+export function startTrial(hash: string, kind: FigureKind, rand: () => number = Math.random, now = Date.now()): Ticket | null {
+  const skills = trialSkills(kind, rand);
+  return skills.length ? { ...newTicket(hash, 'chapter', skills, rand, now), chapter: kind } : null;
 }
 
 /** Le jeton d'une série (null si la compétence n'existe pas). */
