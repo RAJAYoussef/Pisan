@@ -134,6 +134,13 @@
       "when": 1796907916672,
       "tag": "0018_delete_pisan_session",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796909273168,
+      "tag": "0019_class_assignments_level_explain",
+      "breakpoints": true
     }
   ]
 }
