@@ -7,7 +7,7 @@ export const LEGAL = {
   contact: 'math.pisan@gmail.com',
   cndp: '[Déclaration à faire par l’établissement responsable du traitement, après son accord — à compléter]',
   hostingRegion: '[Région d’hébergement des données — à compléter]',
-  retention: '[Durée de conservation décidée par l’établissement, par exemple « jusqu’à la fin de l’année scolaire suivante » — à compléter]',
+  retention: 'à tout moment sur demande, et au plus tard le 31 août 2027 pour toutes les données du pilote',
   updated: '11 décembre 2026',
 };
 export const isPlaceholder = (v: string) => v.startsWith('[');
